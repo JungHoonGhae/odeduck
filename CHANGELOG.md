@@ -22,6 +22,8 @@ section matching a `vX.Y.Z` tag as the GitHub release notes.
 ### Fixed
 
 - 제공기관 호출의 형식 오류 문구가 직접 넣은 인증키를 되풀이하지 않도록 등록된 이름의 값과 저장된 키를 가립니다.
+- `catalog sync`가 포털의 CP949 월간 목록 CSV도 읽습니다. UTF-8로 올바르지 않을 때만 CP949로 읽고, 어느 쪽으로도 깨끗하게
+  읽히지 않으면 실패합니다.
 
 ## [0.21.3] - 2026-12-30
 

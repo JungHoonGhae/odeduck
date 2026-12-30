@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/JungHoonGhae/odeduck/internal/fetch"
+	"golang.org/x/text/encoding/korean"
 )
 
 func TestOfficialFileSourceStreamsPublicMonthlySnapshot(t *testing.T) {
@@ -104,6 +105,53 @@ func TestOfficialFileSourceRetriesTransientDetailTransportFailure(t *testing.T) 
 	}
 }
 
+func officialFileServer(t *testing.T, download func(http.ResponseWriter)) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/data/" + officialFileDatasetPK + "/fileData.do":
+			_, _ = w.Write([]byte(`<button onclick="fileDetailObj.fn_fileDataDown('15062804','uddi:snapshot','','1','3')">download</button>`))
+		case "/tcs/dss/selectFileDataDownload.do":
+			_, _ = w.Write([]byte(`{"status":true,"atchFileId":"FILE","fileDetailSn":"1","fileDataRegistVO":{"dataNm":"catalog.csv"}}`))
+		case "/cmm/cmm/fileDownload.do":
+			download(w)
+		default:
+			t.Errorf("unexpected request: %s", r.URL)
+		}
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
+
+func cp949(t *testing.T, text string) string {
+	t.Helper()
+	encoded, err := korean.EUCKR.NewEncoder().String(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return encoded
+}
+
+func TestOfficialFileSourceReadsUTF8AndCP949(t *testing.T) {
+	// 똠 and 펲 exist in CP949 but not in plain EUC-KR.
+	const text = "목록키,목록유형,목록명,제공기관,수정일,설명,목록 URL\n" +
+		"100,FILE,똠방각하 자료,기관 펲,2026-11-30,\"설명, 쉼표\",https://example.com\n"
+	for name, body := range map[string]string{
+		"utf-8": text, "utf-8 with BOM": "\ufeff" + text, "cp949": cp949(t, text),
+	} {
+		t.Run(name, func(t *testing.T) {
+			server := officialFileServer(t, func(w http.ResponseWriter) { _, _ = w.Write([]byte(body)) })
+			got, err := NewOfficialFileSource(fetch.New(fetch.WithDelay(0)), server.URL).Sync(context.Background(), "ALL", 0, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got.Entries) != 1 || got.Entries[0].Title != "똠방각하 자료" || got.Entries[0].Org != "기관 펲" || got.Entries[0].Desc != "설명, 쉼표" {
+				t.Fatalf("entries = %+v", got.Entries)
+			}
+		})
+	}
+}
+
 func TestOfficialFileSourceRejectsInvalidDownloads(t *testing.T) {
 	const requiredHeader = "목록키,목록유형,목록명,제공기관,수정일,설명,목록 URL\n"
 	tests := map[string]struct {
@@ -140,6 +188,24 @@ func TestOfficialFileSourceRejectsInvalidDownloads(t *testing.T) {
 			},
 			want: "필수 column",
 		},
+		"cp949-missing-column": {
+			download: func(w http.ResponseWriter) {
+				_, _ = w.Write([]byte(cp949(t, "목록키,목록유형,목록명\n100,API,누락\n")))
+			},
+			want: "필수 column",
+		},
+		"cp949-damaged-byte": {
+			download: func(w http.ResponseWriter) {
+				_, _ = w.Write([]byte(cp949(t, requiredHeader+"100,FILE,자료") + "\xff" + cp949(t, ",기관,2026-11-30,설명,https://example.com\n")))
+			},
+			want: "UTF-8이나 CP949",
+		},
+		"utf-8-damaged-byte": {
+			download: func(w http.ResponseWriter) {
+				_, _ = w.Write([]byte(requiredHeader + "100,FILE,자료\xff,기관,2026-11-30,설명,https://example.com\n"))
+			},
+			want: "UTF-8이나 CP949",
+		},
 		"empty": {
 			download: func(w http.ResponseWriter) { _, _ = w.Write([]byte(requiredHeader)) },
 			want:     "데이터가 없습니다",
@@ -148,19 +214,7 @@ func TestOfficialFileSourceRejectsInvalidDownloads(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				switch r.URL.Path {
-				case "/data/" + officialFileDatasetPK + "/fileData.do":
-					_, _ = w.Write([]byte(`<button onclick="fileDetailObj.fn_fileDataDown('15062804','uddi:snapshot','','1','3')">download</button>`))
-				case "/tcs/dss/selectFileDataDownload.do":
-					_, _ = w.Write([]byte(`{"status":true,"atchFileId":"FILE","fileDetailSn":"1","fileDataRegistVO":{"dataNm":"catalog.csv"}}`))
-				case "/cmm/cmm/fileDownload.do":
-					test.download(w)
-				default:
-					t.Fatalf("unexpected request: %s", r.URL)
-				}
-			}))
-			defer server.Close()
+			server := officialFileServer(t, test.download)
 
 			source := NewOfficialFileSource(fetch.New(fetch.WithDelay(0)), server.URL)
 			if test.limit > 0 {
