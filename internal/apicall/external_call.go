@@ -112,6 +112,8 @@ func (c *ExternalCaller) Call(ctx context.Context, contract *ExternalContract, o
 		}
 	case "vworld":
 		req, err = buildVWorldRequest(ctx, contract, operation, params, credential)
+	case "opendart":
+		req, err = buildOpenDARTRequest(ctx, contract, operation, params, credential)
 	default:
 		return nil, fmt.Errorf("provider adapter %q의 자동 호출은 구현되지 않았습니다", contract.AdapterID)
 	}
@@ -121,6 +123,15 @@ func (c *ExternalCaller) Call(ctx context.Context, contract *ExternalContract, o
 	result, err := c.do(req, credential.Key)
 	if err != nil {
 		return result, err
+	}
+	if contract.AdapterID == "opendart" {
+		finishErr := finishOpenDART(operation, params, result)
+		// The company file arrives compressed, so do could not inspect what this
+		// step extracted. Apply the same withhold-everything rule to it.
+		if echoesCredential(result.Body, credential.Key) || finishErr != nil && echoesCredential(finishErr.Error(), credential.Key) {
+			return nil, errCredentialResponse
+		}
+		return result, finishErr
 	}
 	if providerErr := externalProviderError(contract, operation, result); providerErr != "" {
 		return result, fmt.Errorf("%w: %s", ErrExternalProvider, providerErr)

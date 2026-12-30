@@ -89,6 +89,19 @@ var externalProviderAdapters = []registeredExternalProviderAdapter{
 		},
 		adapter: seoulOpenDataAdapter{},
 	},
+	{
+		info: ExternalProviderAdapterInfo{
+			ID:       "opendart",
+			Revision: 1,
+			Provider: "OpenDART",
+			Canaries: []ExternalProviderAdapterCanary{
+				{Variant: "corp-code-guide", PK: "15060603", URL: "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018"},
+				{Variant: "company-guide", PK: "15034604", URL: "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019002"},
+				{Variant: "list-guide", PK: "3075133", URL: "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001"},
+			},
+		},
+		adapter: openDARTAdapter{},
+	},
 }
 
 // ExternalProviderAdapters returns a copy so diagnostics and documentation can

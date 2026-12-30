@@ -39,7 +39,7 @@ func TestCredentialLifecycleIsScopedAndNeverListed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(statuses) != 3 {
+	if len(statuses) != 4 {
 		t.Fatalf("statuses = %#v", statuses)
 	}
 	for _, status := range statuses {
@@ -128,7 +128,7 @@ func TestCredentialStoreRejectsUnknownProviderAndWeakInput(t *testing.T) {
 }
 
 func TestProviderDefinitionsExposeExactInvocationSupport(t *testing.T) {
-	if got := strings.Join(ProviderIDs(), ","); got != "safetykorea,foodsafetykorea,vworld" {
+	if got := strings.Join(ProviderIDs(), ","); got != "safetykorea,foodsafetykorea,vworld,opendart" {
 		t.Fatalf("provider IDs = %q", got)
 	}
 	if !Supports("vworld", "https://api.vworld.kr/req/") {

@@ -75,7 +75,16 @@ type CallResult struct {
 	Operation    string         `json:"operation,omitempty"`
 	Body         any            `json:"body"`
 	Profile      *SampleProfile `json:"profile,omitempty"`
-	rawBody      []byte
+	// SourceURL is the dataset's official page and RetrievedAt the UTC time this
+	// response arrived, so an answer can be traced without the conversation.
+	SourceURL   string `json:"sourceUrl,omitempty"`
+	RetrievedAt string `json:"retrievedAt,omitempty"`
+	// SourceLinks maps a record identifier in Body to its official original.
+	SourceLinks map[string]string `json:"sourceLinks,omitempty"`
+	// NoData means the provider answered and reported no matching record. A
+	// failed lookup is an error instead and never sets it.
+	NoData  bool `json:"noData,omitempty"`
+	rawBody []byte
 }
 
 // Call injects serviceKey, GETs the endpoint, and surfaces the response. The

@@ -15,6 +15,7 @@ func TestExternalProviderAdapterRegistry(t *testing.T) {
 		{"vworld", "VWorld", 3, 5},
 		{"foodsafetykorea", "FoodSafetyKorea", 2, 1},
 		{"seoul-open-data", "Seoul Open Data Plaza", 2, 4},
+		{"opendart", "OpenDART", 1, 3},
 	}
 	got := ExternalProviderAdapters()
 	if len(got) != len(want) {
@@ -197,6 +198,10 @@ func TestExternalHandoffNextActionMatchesInvocationCapability(t *testing.T) {
 
 func TestExternalProviderAdaptersFailClosedOnLookalikes(t *testing.T) {
 	tests := []string{
+		"https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019003",
+		"https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS002&apiId=2019001",
+		"https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001&next=x",
+		"https://opendart.fss.or.kr.example.com/guide/detail.do?apiGrpCd=DS001&apiId=2019001",
 		"https://www.safetykorea.kr/release/openapi?next=other",
 		"https://safetykorea.kr/release/openapi",
 		"http://www.safetykorea.kr/release/openapi",

@@ -41,8 +41,9 @@ provider adapter가 채우는 부분은 exact host/path/query, API family, opera
 | `vworld` | 3 | 고정 data-code 2D, address, search, WMS/WFS typed family | `key`와 선택 `domain` query | 5 |
 | `foodsafetykorea` | 2 | `svc_no`별 list + 공식 요청인자 표의 동적 filter | `keyId` path | 1 |
 | `seoul-open-data` | 2 | 일반·실시간 지하철 계약 분류; 호출은 HTTPS 부재로 차단 | 서로 다른 `KEY` path scope | 4 |
+| `opendart` | 1 | 회사 찾기(고유번호 ZIP을 받아 로컬에서 이름 대조), 기업개황, 공시목록 | `crtfc_key` query | 3 |
 
-SafetyKorea, FoodSafetyKorea와 VWorld의 위 family는
+SafetyKorea, FoodSafetyKorea, OpenDART와 VWorld의 위 family는
 `invocationState=implemented`다. 서울은 `blocked_insecure_transport`이고, VWorld의 일반 catalog
 page와 등록하지 않은 provider는 `not_implemented` 또는 `inspection_required`로 멈춘다.
 

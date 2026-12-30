@@ -36,7 +36,8 @@ Go CLI + MCP. 사람은 정부 SSO 로그인 한 번만 하고 이후 포털 작
   Swagger, `multiCloudApiRequestForm` 신청 폼과 `api.odcloud.kr` HTTPS 호출을 지원한다.
 - v0.12의 SafetyKorea, VWorld, FoodSafetyKorea, 서울 열린데이터광장 adapter와 11개 live canary를
   유지한다. SafetyKorea·FoodSafetyKorea·typed VWorld family는 provider-scoped key로 자동 호출하고,
-  서울은 HTTPS 부재로 차단한다. v0.10의 connection discovery와 응답 필드 프로파일링을 유지한다.
+  서울은 HTTPS 부재로 차단한다. OpenDART(회사 찾기·기업개황·공시목록)는 다섯째 adapter이며 실제 키 호출은
+  아직 확인하지 않았다. v0.10의 connection discovery와 응답 필드 프로파일링을 유지한다.
 - 목표 기반 카탈로그 검색, 선택형 Ollama 의미 검색, 검색→검사→활용신청→호출 MCP 흐름을 제공한다.
   discovery는 Generate→Search→Expand→Search→Compose→Search의 세 단계 검색으로 동작하며,
   Codex·Claude·Gemini는 전체 계획을, Cursor는 안전한 초기 검색 계획을 지원한다.
@@ -110,7 +111,7 @@ Go CLI + MCP. 사람은 정부 SSO 로그인 한 번만 하고 이후 포털 작
 - `.github/workflows/` 커밋은 git 토큰 **workflow 스코프** 필요(kvote에서 겪음, 해결됨).
 - 이건 fragile scraping — data.go.kr HTML 바뀌면 파서가 조용히 빈 결과. `odeduck doctor`가
   각 seam(search·REST describe·LINK handoff·applications)을 라이브 호출해 drift를 시끄럽게 감지(CI용 exit 1).
-  `doctor --adapters-only`는 4개 provider의 11개 canary와 180일 freshness만 점검하며 주간 workflow가
+  `doctor --adapters-only`는 5개 provider의 14개 canary와 180일 freshness만 점검하며 주간 workflow가
   실패 시 canonical GitHub issue를 생성·갱신한다. LINK matcher, invocation, provider key 또는 revision을
   바꿀 때는 `docs/provider-adapters.md`의 contract-test 규약을 먼저 읽는다.
 - **보안(HIGH, 해결됨)**: `daemon.go`에서 `--remote-allow-origins=*` 제거(스파이크

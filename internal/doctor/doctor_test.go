@@ -146,7 +146,7 @@ func TestRunHealthy(t *testing.T) {
 	defer srv.Close()
 
 	checks := runAt(context.Background(), fixtureFetch(t, srv), srv.URL,
-		time.Date(2026, 9, 2, 0, 0, 0, 0, time.UTC))
+		time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC))
 	if got := statusOf(checks, "search"); got != StatusOK {
 		t.Errorf("search check = %q, want ok", got)
 	}
@@ -168,7 +168,7 @@ func TestAdapterCheckRunsTheStandaloneCanaryPath(t *testing.T) {
 	defer srv.Close()
 
 	check := AdapterCheck(context.Background(), fetch.New(fetch.WithDelay(0)), srv.URL)
-	if check.Status != StatusOK || !strings.Contains(check.Detail, "canary 11개") {
+	if check.Status != StatusOK || !strings.Contains(check.Detail, "canary 14개") {
 		t.Fatalf("adapter check = %+v", check)
 	}
 }
@@ -270,7 +270,7 @@ func TestRunDetectsDrift(t *testing.T) {
 	defer srv.Close()
 
 	checks := runAt(context.Background(), fetch.New(fetch.WithDelay(0)), srv.URL,
-		time.Date(2026, 9, 2, 0, 0, 0, 0, time.UTC))
+		time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC))
 	if got := statusOf(checks, "search"); got != StatusDrift {
 		t.Errorf("search check = %q, want drift", got)
 	}
@@ -298,7 +298,7 @@ func TestRunDetectsPartialDescribeDrift(t *testing.T) {
 	defer srv.Close()
 
 	checks := runAt(context.Background(), fetch.New(fetch.WithDelay(0)), srv.URL,
-		time.Date(2026, 9, 2, 0, 0, 0, 0, time.UTC))
+		time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC))
 	if got := statusOf(checks, "describe"); got != StatusDrift {
 		t.Errorf("partial describe check = %q, want drift", got)
 	}

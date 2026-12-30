@@ -26,6 +26,7 @@ var providerDefinitions = []providerDefinition{
 	{ID: "safetykorea", Scope: "https://www.safetykorea.kr/openapi/api/"},
 	{ID: "foodsafetykorea", Scope: "https://openapi.foodsafetykorea.go.kr/api/"},
 	{ID: "vworld", Scope: "https://api.vworld.kr/req/", AllowDomain: true},
+	{ID: "opendart", Scope: "https://opendart.fss.or.kr/api/"},
 }
 
 // Credential is the provider-issued key plus optional public registration
