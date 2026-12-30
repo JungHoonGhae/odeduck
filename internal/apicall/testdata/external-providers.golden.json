@@ -1,0 +1,2551 @@
+{
+ "inventory": [
+  {
+   "id": "safetykorea",
+   "revision": 2,
+   "provider": "SafetyKorea",
+   "canaries": [
+    {
+     "variant": "openapi-hub",
+     "pk": "15116894",
+     "url": "https://www.safetykorea.kr/release/openapi"
+    }
+   ]
+  },
+  {
+   "id": "vworld",
+   "revision": 3,
+   "provider": "VWorld",
+   "canaries": [
+    {
+     "variant": "2d-data-legacy",
+     "pk": "15056910",
+     "url": "http://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=cadastral"
+    },
+    {
+     "variant": "geocoder-guide",
+     "pk": "15101106",
+     "url": "https://www.vworld.kr/dev/v4dv_geocoderguide2_s001.do"
+    },
+    {
+     "variant": "wms-guide",
+     "pk": "15057570",
+     "url": "https://www.vworld.kr/dev/v4dv_wmsguide2_s001.do"
+    },
+    {
+     "variant": "search-guide",
+     "pk": "15058799",
+     "url": "https://www.vworld.kr/dev/v4dv_search2_s001.do"
+    },
+    {
+     "variant": "data-service-list",
+     "pk": "15124014",
+     "url": "https://www.vworld.kr/dtna/dtna_apiSvcList_s001.do?searchKeyword=%EA%B0%9C%EB%B3%84%EA%B3%B5%EC%8B%9C%EC%A7%80%EA%B0%80"
+    }
+   ]
+  },
+  {
+   "id": "foodsafetykorea",
+   "revision": 2,
+   "provider": "FoodSafetyKorea",
+   "canaries": [
+    {
+     "variant": "service-detail",
+     "pk": "15058359",
+     "url": "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=656&show_cnt=10&start_idx=1&svc_no=I-0040&svc_type_cd=API_TYPE06"
+    }
+   ]
+  },
+  {
+   "id": "seoul-open-data",
+   "revision": 2,
+   "provider": "Seoul Open Data Plaza",
+   "canaries": [
+    {
+     "variant": "metro-legacy",
+     "pk": "15058052",
+     "url": "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12764&srvType=A&serviceKind=1&currentPageNo=1"
+    },
+    {
+     "variant": "metro-current",
+     "pk": "15125683",
+     "url": "https://data.seoul.go.kr/dataList/OA-15799/A/1/datasetView.do"
+    },
+    {
+     "variant": "general-legacy",
+     "pk": "15044244",
+     "url": "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12033&srvType=S&serviceKind=1&currentPageNo=1"
+    },
+    {
+     "variant": "general-current",
+     "pk": "15058404",
+     "url": "http://data.seoul.go.kr/dataList/OA-15442/S/1/datasetView.do"
+    }
+   ]
+  },
+  {
+   "id": "opendart",
+   "revision": 1,
+   "provider": "OpenDART",
+   "canaries": [
+    {
+     "variant": "corp-code-guide",
+     "pk": "15060603",
+     "url": "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018"
+    },
+    {
+     "variant": "company-guide",
+     "pk": "15034604",
+     "url": "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019002"
+    },
+    {
+     "variant": "list-guide",
+     "pk": "3075133",
+     "url": "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001"
+    }
+   ]
+  }
+ ],
+ "handoffs": {
+  "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12033&srvType=S&serviceKind=1&currentPageNo=1": {
+   "url": "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12033&srvType=S&serviceKind=1&currentPageNo=1",
+   "host": "data.seoul.go.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "choose_another_dataset",
+   "contract": {
+    "adapterId": "seoul-open-data",
+    "adapterRevision": 2,
+    "provider": "Seoul Open Data Plaza",
+    "providerFamily": "general",
+    "providerServiceId": "OA-12033",
+    "documentationUrl": "https://data.seoul.go.kr/together/guide/useGuide.do",
+    "applicationUrl": "https://data.seoul.go.kr/together/mypage/actkeyReq_ss.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "path",
+     "name": "KEY",
+     "credentialScope": "http://openapi.seoul.go.kr:8088/"
+    },
+    "invocationState": "blocked_insecure_transport",
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001": {
+   "url": "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001",
+   "host": "opendart.fss.or.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "opendart",
+    "adapterRevision": 1,
+    "provider": "OpenDART",
+    "providerFamily": "disclosure",
+    "providerServiceId": "2019001",
+    "documentationUrl": "https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001",
+    "applicationUrl": "https://opendart.fss.or.kr/uss/umt/EgovMberInsertView.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "crtfc_key",
+     "credentialScope": "https://opendart.fss.or.kr/api/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "findCompany",
+      "description": "회사 이름으로 DART 고유번호(corp_code) 후보 찾기. 공식 고유번호 전체 파일을 내려받아 로컬에서 이름으로 고른다. 이름이 같은 회사가 여럿일 수 있으니 company의 사업자등록번호·법인등록번호·주소로 구분한다",
+      "params": [
+       {
+        "name": "corp_name",
+        "required": "필수",
+        "sample": "",
+        "desc": "회사 이름. 법인격 표기와 공백은 무시하고 비교하며 공식 요청변수가 아닌 로컬 조건이다"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "company",
+      "description": "기업개황: 정식명칭·종목코드·법인등록번호·사업자등록번호·주소",
+      "params": [
+       {
+        "name": "corp_code",
+        "required": "필수",
+        "sample": "",
+        "desc": "고유번호 8자리"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "list",
+      "description": "공시 목록. 결과의 sourceLinks가 접수번호별 공식 원문 주소다. report_nm의 [기재정정] 등과 rm의 정·철은 정정·철회 표시다",
+      "params": [
+       {
+        "name": "corp_code",
+        "required": "필수",
+        "sample": "",
+        "desc": "고유번호 8자리. 공식 문서에서는 선택이지만 다른 회사 공시가 섞이지 않도록 필수로 받는다"
+       },
+       {
+        "name": "bgn_de",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색 시작 접수일 YYYYMMDD. 생략하면 종료일 하루만 조회되므로 필수로 받는다"
+       },
+       {
+        "name": "end_de",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색 종료 접수일 YYYYMMDD"
+       },
+       {
+        "name": "last_reprt_at",
+        "required": "선택",
+        "sample": "",
+        "desc": "Y는 최종보고서만, 기본 N은 정정 포함 전체"
+       },
+       {
+        "name": "pblntf_ty",
+        "required": "선택",
+        "sample": "",
+        "desc": "A 정기 B 주요사항 C 발행 D 지분 E 기타 F 외부감사 G 펀드 H 자산유동화 I 거래소 J 공정위"
+       },
+       {
+        "name": "page_no",
+        "required": "선택",
+        "sample": "",
+        "desc": "페이지 번호, 기본 1"
+       },
+       {
+        "name": "page_count",
+        "required": "선택",
+        "sample": "",
+        "desc": "페이지당 1~100건, 기본 10"
+       }
+      ],
+      "responseKind": "json"
+     }
+    ],
+    "verifiedAt": "2026-12-30"
+   }
+  },
+  "http://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=656&show_cnt=10&start_idx=1&svc_no=I-0040&svc_type_cd=API_TYPE06": {
+   "url": "http://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=656&show_cnt=10&start_idx=1&svc_no=I-0040&svc_type_cd=API_TYPE06",
+   "host": "www.foodsafetykorea.go.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "foodsafetykorea",
+    "adapterRevision": 2,
+    "provider": "FoodSafetyKorea",
+    "providerFamily": "dataset",
+    "providerServiceId": "I-0040",
+    "documentationUrl": "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=656&show_cnt=10&start_idx=1&svc_no=I-0040&svc_type_cd=API_TYPE06",
+    "applicationUrl": "https://www.foodsafetykorea.go.kr/api/newUserApiKey.do?menu_grp=MENU_GRP32&menu_no=691",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "path",
+     "name": "keyId",
+     "credentialScope": "https://openapi.foodsafetykorea.go.kr/api/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "list",
+      "description": "서비스별 식품안전 데이터 목록",
+      "params": [
+       {
+        "name": "dataType",
+        "required": "필수",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "startIdx",
+        "required": "필수",
+        "sample": "",
+        "desc": "1 이상의 시작 위치"
+       },
+       {
+        "name": "endIdx",
+        "required": "필수",
+        "sample": "",
+        "desc": "종료 위치; 한 요청 최대 1,000건"
+       }
+      ],
+      "responseKind": "json_or_xml",
+      "dynamicParams": true
+     }
+    ],
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "http://www.safetykorea.kr/release/openapi": {
+   "url": "http://www.safetykorea.kr/release/openapi",
+   "host": "www.safetykorea.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "inspection_required",
+   "nextAction": "inspect_provider_contract"
+  },
+  "http://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=cadastral": {
+   "url": "http://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=cadastral",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "data",
+    "providerServiceId": "cadastral",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "documentationVersion": "2.0",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "GetFeature",
+      "description": "2D 데이터 객체 조회",
+      "params": [
+       {
+        "name": "format",
+        "required": "선택",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "errorFormat",
+        "required": "선택",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "size",
+        "required": "선택",
+        "sample": "",
+        "desc": "1~1000"
+       },
+       {
+        "name": "page",
+        "required": "선택",
+        "sample": "",
+        "desc": "1 이상"
+       },
+       {
+        "name": "geomFilter",
+        "required": "조건부",
+        "sample": "",
+        "desc": "POINT|LINESTRING|POLYGON|MULTIPOLYGON|BOX"
+       },
+       {
+        "name": "attrFilter",
+        "required": "조건부",
+        "sample": "",
+        "desc": "속성명:연산자:비교값"
+       },
+       {
+        "name": "columns",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "geometry",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "attribute",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "buffer",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "crs",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       }
+      ],
+      "responseKind": "json_or_xml"
+     }
+    ],
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://data.seoul.go.kr/dataList/OA-15799/A/1/datasetView.do": {
+   "url": "https://data.seoul.go.kr/dataList/OA-15799/A/1/datasetView.do",
+   "host": "data.seoul.go.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "choose_another_dataset",
+   "contract": {
+    "adapterId": "seoul-open-data",
+    "adapterRevision": 2,
+    "provider": "Seoul Open Data Plaza",
+    "providerFamily": "metro",
+    "providerServiceId": "OA-15799",
+    "documentationUrl": "https://data.seoul.go.kr/together/guide/useGuide.do",
+    "applicationUrl": "https://data.seoul.go.kr/together/mypage/actkeyMetroReq_ss.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "path",
+     "name": "KEY",
+     "credentialScope": "http://swopenapi.seoul.go.kr/api/subway/"
+    },
+    "invocationState": "blocked_insecure_transport",
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://data.seoul.go.kr/dataList/OA-99999/A/1/datasetView.do": {
+   "url": "https://data.seoul.go.kr/dataList/OA-99999/A/1/datasetView.do",
+   "host": "data.seoul.go.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "inspection_required",
+   "nextAction": "inspect_provider_contract"
+  },
+  "https://foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=C005": {
+   "url": "https://foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=C005",
+   "host": "foodsafetykorea.go.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "inspection_required",
+   "nextAction": "inspect_provider_contract"
+  },
+  "https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018": {
+   "url": "https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018",
+   "host": "opendart.fss.or.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "opendart",
+    "adapterRevision": 1,
+    "provider": "OpenDART",
+    "providerFamily": "disclosure",
+    "providerServiceId": "2019018",
+    "documentationUrl": "https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018",
+    "applicationUrl": "https://opendart.fss.or.kr/uss/umt/EgovMberInsertView.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "crtfc_key",
+     "credentialScope": "https://opendart.fss.or.kr/api/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "findCompany",
+      "description": "회사 이름으로 DART 고유번호(corp_code) 후보 찾기. 공식 고유번호 전체 파일을 내려받아 로컬에서 이름으로 고른다. 이름이 같은 회사가 여럿일 수 있으니 company의 사업자등록번호·법인등록번호·주소로 구분한다",
+      "params": [
+       {
+        "name": "corp_name",
+        "required": "필수",
+        "sample": "",
+        "desc": "회사 이름. 법인격 표기와 공백은 무시하고 비교하며 공식 요청변수가 아닌 로컬 조건이다"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "company",
+      "description": "기업개황: 정식명칭·종목코드·법인등록번호·사업자등록번호·주소",
+      "params": [
+       {
+        "name": "corp_code",
+        "required": "필수",
+        "sample": "",
+        "desc": "고유번호 8자리"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "list",
+      "description": "공시 목록. 결과의 sourceLinks가 접수번호별 공식 원문 주소다. report_nm의 [기재정정] 등과 rm의 정·철은 정정·철회 표시다",
+      "params": [
+       {
+        "name": "corp_code",
+        "required": "필수",
+        "sample": "",
+        "desc": "고유번호 8자리. 공식 문서에서는 선택이지만 다른 회사 공시가 섞이지 않도록 필수로 받는다"
+       },
+       {
+        "name": "bgn_de",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색 시작 접수일 YYYYMMDD. 생략하면 종료일 하루만 조회되므로 필수로 받는다"
+       },
+       {
+        "name": "end_de",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색 종료 접수일 YYYYMMDD"
+       },
+       {
+        "name": "last_reprt_at",
+        "required": "선택",
+        "sample": "",
+        "desc": "Y는 최종보고서만, 기본 N은 정정 포함 전체"
+       },
+       {
+        "name": "pblntf_ty",
+        "required": "선택",
+        "sample": "",
+        "desc": "A 정기 B 주요사항 C 발행 D 지분 E 기타 F 외부감사 G 펀드 H 자산유동화 I 거래소 J 공정위"
+       },
+       {
+        "name": "page_no",
+        "required": "선택",
+        "sample": "",
+        "desc": "페이지 번호, 기본 1"
+       },
+       {
+        "name": "page_count",
+        "required": "선택",
+        "sample": "",
+        "desc": "페이지당 1~100건, 기본 10"
+       }
+      ],
+      "responseKind": "json"
+     }
+    ],
+    "verifiedAt": "2026-12-30"
+   }
+  },
+  "https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS002&apiId=2019001": {
+   "url": "https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS002&apiId=2019001",
+   "host": "opendart.fss.or.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "inspection_required",
+   "nextAction": "inspect_provider_contract"
+  },
+  "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040": {
+   "url": "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040",
+   "host": "www.foodsafetykorea.go.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "foodsafetykorea",
+    "adapterRevision": 2,
+    "provider": "FoodSafetyKorea",
+    "providerFamily": "dataset",
+    "providerServiceId": "I-0040",
+    "documentationUrl": "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040",
+    "applicationUrl": "https://www.foodsafetykorea.go.kr/api/newUserApiKey.do?menu_grp=MENU_GRP32&menu_no=691",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "path",
+     "name": "keyId",
+     "credentialScope": "https://openapi.foodsafetykorea.go.kr/api/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "list",
+      "description": "서비스별 식품안전 데이터 목록",
+      "params": [
+       {
+        "name": "dataType",
+        "required": "필수",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "startIdx",
+        "required": "필수",
+        "sample": "",
+        "desc": "1 이상의 시작 위치"
+       },
+       {
+        "name": "endIdx",
+        "required": "필수",
+        "sample": "",
+        "desc": "종료 위치; 한 요청 최대 1,000건"
+       }
+      ],
+      "responseKind": "json_or_xml",
+      "dynamicParams": true
+     }
+    ],
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.safetykorea.kr/release/openapi": {
+   "url": "https://www.safetykorea.kr/release/openapi",
+   "host": "www.safetykorea.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "safetykorea",
+    "adapterRevision": 2,
+    "provider": "SafetyKorea",
+    "providerFamily": "product-safety",
+    "documentationUrl": "https://www.safetykorea.kr/resources/fileData/openapi/Open_API_%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_v2.0.pdf",
+    "documentationVersion": "2.0 (2025-06-30)",
+    "applicationUrl": "https://www.safetykorea.kr/release/openapi2",
+    "accessMode": "manual_approval",
+    "auth": {
+     "type": "api_key",
+     "placement": "header",
+     "name": "AuthKey",
+     "credentialScope": "https://www.safetykorea.kr/openapi/api/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "certificationList",
+      "description": "KC 인증정보 검색",
+      "params": [
+       {
+        "name": "conditionKey",
+        "required": "필수",
+        "sample": "",
+        "desc": "all|certNum|productName|modelName|certDate|signDate"
+       },
+       {
+        "name": "conditionValue",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색어"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "certificationDetail",
+      "description": "KC 인증정보 상세",
+      "params": [
+       {
+        "name": "certNum",
+        "required": "필수",
+        "sample": "",
+        "desc": "인증번호"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "recallList",
+      "description": "국내 리콜정보 검색",
+      "params": [
+       {
+        "name": "conditionKey",
+        "required": "필수",
+        "sample": "",
+        "desc": "all|barcodeNum|recallProductName|recallBrandName|recallModelName|certNum|publishDate"
+       },
+       {
+        "name": "conditionValue",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색어"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "recallDetail",
+      "description": "국내 리콜정보 상세",
+      "params": [
+       {
+        "name": "recallUid",
+        "required": "필수",
+        "sample": "",
+        "desc": "리콜 아이디"
+       }
+      ],
+      "responseKind": "json"
+     },
+     {
+      "name": "fRecallList",
+      "description": "국외 리콜정보 검색",
+      "params": [
+       {
+        "name": "conditionKey",
+        "required": "필수",
+        "sample": "",
+        "desc": "all|recallProductName|recallBrandName|recallModelName|publishDate|fRecallUid"
+       },
+       {
+        "name": "conditionValue",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색어"
+       }
+      ],
+      "responseKind": "json"
+     }
+    ],
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.vworld.kr/dev/unverified.do": {
+   "url": "https://www.vworld.kr/dev/unverified.do",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "inspection_required",
+   "nextAction": "inspect_provider_contract"
+  },
+  "https://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=unreviewed": {
+   "url": "https://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=unreviewed",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "use_provider_directly",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "data",
+    "providerServiceId": "unreviewed",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "documentationVersion": "2.0",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "not_implemented",
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.vworld.kr/dev/v4dv_geocoderguide2_s001.do": {
+   "url": "https://www.vworld.kr/dev/v4dv_geocoderguide2_s001.do",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "address",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "documentationVersion": "2.0",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "GetCoord",
+      "description": "주소를 좌표로 변환",
+      "params": [
+       {
+        "name": "format",
+        "required": "선택",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "errorFormat",
+        "required": "선택",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "type",
+        "required": "필수",
+        "sample": "",
+        "desc": "road|parcel"
+       },
+       {
+        "name": "address",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색 주소"
+       },
+       {
+        "name": "refine",
+        "required": "선택",
+        "sample": "",
+        "desc": "true|false"
+       },
+       {
+        "name": "simple",
+        "required": "선택",
+        "sample": "",
+        "desc": "true|false"
+       },
+       {
+        "name": "crs",
+        "required": "선택",
+        "sample": "",
+        "desc": "기본 EPSG:4326"
+       }
+      ],
+      "responseKind": "json_or_xml"
+     }
+    ],
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.vworld.kr/dev/v4dv_opnws3dmap3guide_s001.do": {
+   "url": "https://www.vworld.kr/dev/v4dv_opnws3dmap3guide_s001.do",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "use_provider_directly",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "unimplemented",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "documentationVersion": "3.0",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "not_implemented",
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.vworld.kr/dev/v4dv_search2_s001.do": {
+   "url": "https://www.vworld.kr/dev/v4dv_search2_s001.do",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "search",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "documentationVersion": "2.0",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "Search",
+      "description": "장소·주소·행정구역·도로 검색",
+      "params": [
+       {
+        "name": "format",
+        "required": "선택",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "errorFormat",
+        "required": "선택",
+        "sample": "",
+        "desc": "json|xml"
+       },
+       {
+        "name": "size",
+        "required": "선택",
+        "sample": "",
+        "desc": "1~1000"
+       },
+       {
+        "name": "page",
+        "required": "선택",
+        "sample": "",
+        "desc": "1 이상"
+       },
+       {
+        "name": "query",
+        "required": "필수",
+        "sample": "",
+        "desc": "검색어"
+       },
+       {
+        "name": "type",
+        "required": "필수",
+        "sample": "",
+        "desc": "place|address|district|road"
+       },
+       {
+        "name": "category",
+        "required": "조건부",
+        "sample": "",
+        "desc": "address·district에는 필수"
+       },
+       {
+        "name": "bbox",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "crs",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       }
+      ],
+      "responseKind": "json_or_xml"
+     }
+    ],
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.vworld.kr/dev/v4dv_wmsguide2_s001.do": {
+   "url": "https://www.vworld.kr/dev/v4dv_wmsguide2_s001.do",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "request_provider_access",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "ogc",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "documentationVersion": "2.0",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "implemented",
+    "operations": [
+     {
+      "name": "wms.GetMap",
+      "description": "WMS 지도 이미지",
+      "params": [
+       {
+        "name": "version",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "format",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "exceptions",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "layers",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "styles",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "bbox",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "width",
+        "required": "필수",
+        "sample": "",
+        "desc": "1~2048"
+       },
+       {
+        "name": "height",
+        "required": "필수",
+        "sample": "",
+        "desc": "1~2048"
+       },
+       {
+        "name": "transparent",
+        "required": "선택",
+        "sample": "",
+        "desc": "true|false"
+       },
+       {
+        "name": "bgcolor",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "crs",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       }
+      ],
+      "responseKind": "image"
+     },
+     {
+      "name": "wms.GetCapabilities",
+      "description": "WMS capability 문서",
+      "params": [
+       {
+        "name": "version",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "format",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "exceptions",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       }
+      ],
+      "responseKind": "xml"
+     },
+     {
+      "name": "wms.GetFeatureInfo",
+      "description": "WMS 화면 좌표의 feature 정보",
+      "params": [
+       {
+        "name": "version",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "layers",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "styles",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "crs",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "bbox",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "width",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "height",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "query_layers",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "info_format",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "feature_count",
+        "required": "선택",
+        "sample": "",
+        "desc": "1~1000"
+       },
+       {
+        "name": "i",
+        "required": "필수",
+        "sample": "",
+        "desc": "0 이상"
+       },
+       {
+        "name": "j",
+        "required": "필수",
+        "sample": "",
+        "desc": "0 이상"
+       },
+       {
+        "name": "exceptions",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       }
+      ],
+      "responseKind": "json_or_xml"
+     },
+     {
+      "name": "wfs.GetFeature",
+      "description": "WFS feature 조회",
+      "params": [
+       {
+        "name": "version",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "output",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "format_options",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "exceptions",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "typename",
+        "required": "필수",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "featureid",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "bbox",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "propertyname",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "maxfeatures",
+        "required": "선택",
+        "sample": "",
+        "desc": "1~1000"
+       },
+       {
+        "name": "count",
+        "required": "선택",
+        "sample": "",
+        "desc": "1~1000"
+       },
+       {
+        "name": "startindex",
+        "required": "선택",
+        "sample": "",
+        "desc": "0 이상"
+       },
+       {
+        "name": "sortby",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "srsname",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "filter",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       }
+      ],
+      "responseKind": "xml"
+     },
+     {
+      "name": "wfs.GetCapabilities",
+      "description": "WFS capability 문서",
+      "params": [
+       {
+        "name": "version",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "output",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       },
+       {
+        "name": "exceptions",
+        "required": "선택",
+        "sample": "",
+        "desc": ""
+       }
+      ],
+      "responseKind": "xml"
+     }
+    ],
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.vworld.kr/dtna/dtna_apiSvcFc_s001.do?apiNum=128": {
+   "url": "https://www.vworld.kr/dtna/dtna_apiSvcFc_s001.do?apiNum=128",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "use_provider_directly",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "catalog",
+    "providerServiceId": "128",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "not_implemented",
+    "verifiedAt": "2026-09-01"
+   }
+  },
+  "https://www.vworld.kr/dtna/dtna_apiSvcList_s001.do?searchKeyword=x": {
+   "url": "https://www.vworld.kr/dtna/dtna_apiSvcList_s001.do?searchKeyword=x",
+   "host": "www.vworld.kr",
+   "trust": "publisher_supplied_untrusted",
+   "fetchPolicy": "safe_fetcher_required",
+   "state": "contract_known",
+   "nextAction": "use_provider_directly",
+   "contract": {
+    "adapterId": "vworld",
+    "adapterRevision": 3,
+    "provider": "VWorld",
+    "providerFamily": "catalog",
+    "documentationUrl": "https://www.vworld.kr/dev/v4apiRefer.do",
+    "applicationUrl": "https://www.vworld.kr/mypo/mypo_apiKey_i001.do",
+    "accessMode": "provider_account_required",
+    "auth": {
+     "type": "api_key",
+     "placement": "query",
+     "name": "key",
+     "credentialScope": "https://api.vworld.kr/req/"
+    },
+    "invocationState": "not_implemented",
+    "verifiedAt": "2026-09-01"
+   }
+  }
+ },
+ "calls": {
+  "dart/common blank key": {
+   "error": "opendart provider credential이 비어 있습니다"
+  },
+  "dart/common echo": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "dart/common echo content type": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "dart/common echo escaped": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "dart/common echo redirect": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "dart/common http error": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 500,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "company",
+    "body": {
+     "message": "down"
+    }
+   },
+   "error": "OpenAPI가 실패 HTTP 상태를 반환했습니다: external provider status 500",
+   "kind": "ErrHTTPStatus"
+  },
+  "dart/common oversize": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "HTTP 응답이 허용 크기를 초과했습니다: external provider (33554432 bytes 제한)",
+   "kind": "ErrResponseTooLarge"
+  },
+  "dart/common redirect": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 302,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "company",
+    "body": "moved"
+   },
+   "error": "external provider redirect가 차단되었습니다: HTTP 302",
+   "kind": "ErrExternalRedirect"
+  },
+  "dart/common text": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "text/plain",
+    "delivery": "LINK",
+    "operation": "company",
+    "body": "hello"
+   },
+   "error": "external provider가 오류를 반환했습니다: OpenDART status가 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/common transport error": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "external call https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key=REDACTED: Get \"https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key=REDACTED\": dial REDACTED REDACTED REDACTED"
+  },
+  "dart/company": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/company.json?corp_code=00000001&crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "company",
+    "body": {
+     "corp_name": "가상",
+     "status": "000"
+    }
+   }
+  },
+  "dart/findCompany": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "findCompany",
+    "body": {
+     "candidates": [
+      {
+       "corp_code": "00000001",
+       "corp_name": "(주)가상 전자",
+       "modify_date": "20260101",
+       "nameMatch": "same_name",
+       "stock_code": ""
+      },
+      {
+       "corp_code": "00000002",
+       "corp_name": "가상전자부품",
+       "modify_date": "",
+       "nameMatch": "contains_name",
+       "stock_code": ""
+      }
+     ],
+     "matched": 2,
+     "returned": 2,
+     "sameName": 1,
+     "scannedCompanies": 2
+    }
+   }
+  },
+  "dart/findCompany broken": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/x-msdownload",
+    "delivery": "LINK",
+    "operation": "findCompany",
+    "body": null
+   },
+   "error": "external provider가 오류를 반환했습니다: OpenDART 고유번호 파일: zip: not a valid zip file",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/findCompany empty": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/x-msdownload",
+    "delivery": "LINK",
+    "operation": "findCompany",
+    "body": null
+   },
+   "error": "external provider가 오류를 반환했습니다: OpenDART 고유번호 파일: 회사 목록이 비어 있습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/findCompany key in archive": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "dart/findCompany none": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "findCompany",
+    "body": {
+     "candidates": null,
+     "matched": 0,
+     "returned": 0,
+     "sameName": 0,
+     "scannedCompanies": 2
+    },
+    "noData": true
+   }
+  },
+  "dart/findCompany status error": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "findCompany",
+    "body": {
+     "message": "등록되지 않은 키",
+     "status": "010"
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: status=010 message=등록되지 않은 키",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/findCompany status ok": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "findCompany",
+    "body": {
+     "message": "정상",
+     "status": "000"
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: status=000 message=정상",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/findCompany two files": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={QUERY-KEY} {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/x-msdownload",
+    "delivery": "LINK",
+    "operation": "findCompany",
+    "body": null
+   },
+   "error": "external provider가 오류를 반환했습니다: OpenDART 고유번호 파일: XML 파일이 하나가 아닙니다 (2개)",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/form only": {
+   "error": "corp_name에 회사 이름이 없습니다"
+  },
+  "dart/injected key": {
+   "error": "crtfc_key는 OpenDART list의 요청변수가 아닙니다"
+  },
+  "dart/key shape": {
+   "error": "OpenDART key는 40자리 영문·숫자여야 합니다"
+  },
+  "dart/list": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/list.json?bgn_de=20260101&corp_code=00000001&crtfc_key={QUERY-KEY}&end_de=20261230&last_reprt_at=Y&page_count=100&page_no=2&pblntf_ty=A {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "list": [
+      {
+       "rcept_no": "20260401000002"
+      },
+      {
+       "rcept_no": "bad"
+      }
+     ],
+     "status": "000"
+    },
+    "sourceLinks": {
+     "20260401000002": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260401000002"
+    }
+   }
+  },
+  "dart/list limited": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/list.json?bgn_de=20260101&corp_code=00000001&crtfc_key={QUERY-KEY}&end_de=20261230 {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "message": "초과",
+     "status": "020"
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: status=020 message=초과",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/list missing": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/list.json?bgn_de=20260101&corp_code=00000001&crtfc_key={QUERY-KEY}&end_de=20261230 {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "status": "000"
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: OpenDART 정상 응답에 list가 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/list no data": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/list.json?bgn_de=20260101&corp_code=00000001&crtfc_key={QUERY-KEY}&end_de=20261230 {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "message": "없음",
+     "status": "013"
+    },
+    "noData": true
+   }
+  },
+  "dart/no status": {
+   "requests": [
+    "GET https://opendart.fss.or.kr/api/list.json?bgn_de=20260101&corp_code=00000001&crtfc_key={QUERY-KEY}&end_de=20261230 {\"Accept\":[\"application/json,application/zip,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {}
+   },
+   "error": "external provider가 오류를 반환했습니다: OpenDART status가 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "dart/page_count": {
+   "error": "page_count는 1~100 정수여야 합니다"
+  },
+  "dart/page_no": {
+   "error": "page_no는 1 이상의 정수여야 합니다"
+  },
+  "dart/pattern": {
+   "error": "corp_code=\"1\"은 공식 형식이 아닙니다"
+  },
+  "dart/required": {
+   "error": "OpenDART company에는 corp_code가 필요합니다"
+  },
+  "food/bare result": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "RESULT": {
+      "CODE": "INFO-000"
+     }
+    }
+   }
+  },
+  "food/common blank key": {
+   "error": "foodsafetykorea provider credential이 비어 있습니다"
+  },
+  "food/common echo": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "food/common echo content type": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "food/common echo escaped": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "food/common echo redirect": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "food/common http error": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 500,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "message": "down"
+    }
+   },
+   "error": "OpenAPI가 실패 HTTP 상태를 반환했습니다: external provider status 500",
+   "kind": "ErrHTTPStatus"
+  },
+  "food/common oversize": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "HTTP 응답이 허용 크기를 초과했습니다: external provider (33554432 bytes 제한)",
+   "kind": "ErrResponseTooLarge"
+  },
+  "food/common redirect": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 302,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": "moved"
+   },
+   "error": "external provider redirect가 차단되었습니다: HTTP 302",
+   "kind": "ErrExternalRedirect"
+  },
+  "food/common text": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "text/plain",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": "hello"
+   },
+   "error": "external provider가 오류를 반환했습니다: FoodSafetyKorea 성공 envelope를 확인할 수 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "food/common transport error": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "external call https://openapi.foodsafetykorea.go.kr/api/REDACTED/I-0040/json/1/10: Get \"https://openapi.foodsafetykorea.go.kr/api/REDACTED/I-0040/json/1/10\": dial REDACTED REDACTED REDACTED"
+  },
+  "food/doc http": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "FoodSafetyKorea 요청인자 검사 HTTP 503"
+  },
+  "food/doc oversize": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "HTTP 응답이 허용 크기를 초과했습니다",
+   "kind": "ErrResponseTooLarge"
+  },
+  "food/doc redirect": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "FoodSafetyKorea 요청인자 검사 HTTP 302"
+  },
+  "food/doc service": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "FoodSafetyKorea detail page의 service ID가 일치하지 않습니다"
+  },
+  "food/doc table": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "FoodSafetyKorea 공식 페이지에서 요청인자 표를 찾지 못했습니다"
+  },
+  "food/empty filter": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "PRMS_DT는 비어 있지 않은 4096자 이하 단일 값이어야 합니다"
+  },
+  "food/injected": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "keyId는 odeduck이 주입하므로 params에 넣지 마세요"
+  },
+  "food/key shape": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "FoodSafetyKorea key는 8~256자의 영문·숫자·_- 형식이어야 합니다"
+  },
+  "food/list json": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10/BSSH_NM=%EA%B0%80%26%EB%82%98%3D%EB%8B%A4&PRMS_DT=2026%2001%2F01 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "I-0040": {
+      "RESULT": {
+       "CODE": "INFO-000",
+       "MSG": "정상"
+      },
+      "total_count": "1"
+     }
+    }
+   }
+  },
+  "food/list xml": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/xml/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "RESULT": {
+      "CODE": "INFO-000"
+     }
+    }
+   }
+  },
+  "food/no code": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "x": {}
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: FoodSafetyKorea RESULT.CODE가 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "food/op unknown": {
+   "error": "operation \"detail\"은 provider contract에 없습니다 — inspect_dataset으로 다시 확인하세요"
+  },
+  "food/provider error": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}",
+    "GET https://openapi.foodsafetykorea.go.kr/api/{QUERY-KEY}/I-0040/json/1/10 {\"Accept\":[\"application/json,application/xml\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "list",
+    "body": {
+     "I-0040": {
+      "RESULT": {
+       "CODE": "ERROR-503",
+       "MSG": "점검"
+      }
+     }
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: CODE=ERROR-503 MSG=점검",
+   "kind": "ErrExternalProvider"
+  },
+  "food/range": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "startIdx/endIdx는 1 이상이며 한 요청 범위가 1,000건 이하여야 합니다"
+  },
+  "food/start": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "startIdx/endIdx는 1 이상이며 한 요청 범위가 1,000건 이하여야 합니다"
+  },
+  "food/type": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "dataType은 json 또는 xml이어야 합니다"
+  },
+  "food/undocumented filter": {
+   "requests": [
+    "GET https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040 {\"Accept\":[\"text/html\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "NOPE는 공식 요청인자 표에 없는 filter입니다"
+  },
+  "safety/certificationDetail": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=SU123 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "certificationDetail",
+    "body": {
+     "resultCode": 2000
+    }
+   }
+  },
+  "safety/certificationList": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationList.json?conditionKey=productName&conditionValue=%EC%99%84%EA%B5%AC+A%2BB {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "certificationList",
+    "body": {
+     "resultCode": "2000",
+     "resultData": [
+      {
+       "certNum": "SU1"
+      }
+     ]
+    }
+   }
+  },
+  "safety/common blank key": {
+   "error": "safetykorea provider credential이 비어 있습니다"
+  },
+  "safety/common echo": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "safety/common echo content type": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "safety/common echo escaped": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "safety/common echo redirect": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "safety/common http error": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 500,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "certificationDetail",
+    "body": {
+     "message": "down"
+    }
+   },
+   "error": "OpenAPI가 실패 HTTP 상태를 반환했습니다: external provider status 500",
+   "kind": "ErrHTTPStatus"
+  },
+  "safety/common oversize": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "HTTP 응답이 허용 크기를 초과했습니다: external provider (33554432 bytes 제한)",
+   "kind": "ErrResponseTooLarge"
+  },
+  "safety/common redirect": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 302,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "certificationDetail",
+    "body": "moved"
+   },
+   "error": "external provider redirect가 차단되었습니다: HTTP 302",
+   "kind": "ErrExternalRedirect"
+  },
+  "safety/common text": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "text/plain",
+    "delivery": "LINK",
+    "operation": "certificationDetail",
+    "body": "hello"
+   },
+   "error": "external provider가 오류를 반환했습니다: SafetyKorea 성공 envelope를 확인할 수 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "safety/common transport error": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "external call https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1: Get \"https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1\": dial REDACTED REDACTED REDACTED"
+  },
+  "safety/enum": {
+   "error": "recallList conditionKey \"nope\"은 공식 enum에 없습니다"
+  },
+  "safety/fRecallList": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/recall/fRecallList.json?conditionKey=fRecallUid&conditionValue=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "fRecallList",
+    "body": {
+     "resultCode": "2000"
+    }
+   }
+  },
+  "safety/no code": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "certificationDetail",
+    "body": {
+     "message": "x"
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: SafetyKorea resultCode가 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "safety/op missing": {
+   "error": "상세기능이 여러 개입니다 — --op 중 하나를 지정하세요: certificationList, certificationDetail, recallList, recallDetail, fRecallList"
+  },
+  "safety/op unknown": {
+   "error": "operation \"nope\"은 provider contract에 없습니다 — inspect_dataset으로 다시 확인하세요"
+  },
+  "safety/param count": {
+   "error": "certificationDetail 요청변수는 certNum만 허용합니다"
+  },
+  "safety/param long": {
+   "error": "certNum는 비어 있지 않은 4096자 이하 단일 값이어야 합니다"
+  },
+  "safety/param name": {
+   "error": "certNum는 비어 있지 않은 4096자 이하 단일 값이어야 합니다"
+  },
+  "safety/param newline": {
+   "error": "certNum는 비어 있지 않은 4096자 이하 단일 값이어야 합니다"
+  },
+  "safety/provider error": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/cert/certificationDetail.json?certNum=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "certificationDetail",
+    "body": {
+     "resultCode": "4000",
+     "resultMsg": "인증 실패"
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: resultCode=4000 resultMsg=인증 실패",
+   "kind": "ErrExternalProvider"
+  },
+  "safety/recallDetail": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/recall/recallDetail.json?recallUid=3802 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "recallDetail",
+    "body": {
+     "resultCode": "2000"
+    }
+   }
+  },
+  "safety/recallList": {
+   "requests": [
+    "GET https://www.safetykorea.kr/openapi/api/recall/recallList.json?conditionKey=barcodeNum&conditionValue=1 {\"Accept\":[\"application/json\"],\"Authkey\":[\"{KEY}\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "recallList",
+    "body": {
+     "resultCode": "2000"
+    }
+   }
+  },
+  "seoul/blocked": {
+   "error": "pk=90000001 Seoul Open Data Plaza 호출은 credential을 보호할 HTTPS endpoint가 없어 차단되었습니다"
+  },
+  "vworld/address": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": {
+     "response": {
+      "result": {
+       "n": 1
+      },
+      "status": "OK"
+     }
+    }
+   }
+  },
+  "vworld/address flat xml": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": {
+     "status": "ok"
+    }
+   }
+  },
+  "vworld/category": {
+   "error": "VWorld search type=address에는 category가 필요합니다"
+  },
+  "vworld/common blank key": {
+   "error": "vworld provider credential이 비어 있습니다"
+  },
+  "vworld/common echo": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "vworld/common echo content type": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "vworld/common echo escaped": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "vworld/common echo redirect": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "OpenAPI 응답에 주입한 인증키가 포함되어 결과를 반환하지 않았습니다"
+  },
+  "vworld/common http error": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 500,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": {
+     "message": "down"
+    }
+   },
+   "error": "OpenAPI가 실패 HTTP 상태를 반환했습니다: external provider status 500",
+   "kind": "ErrHTTPStatus"
+  },
+  "vworld/common oversize": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "HTTP 응답이 허용 크기를 초과했습니다: external provider (33554432 bytes 제한)",
+   "kind": "ErrResponseTooLarge"
+  },
+  "vworld/common redirect": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 302,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": "moved"
+   },
+   "error": "external provider redirect가 차단되었습니다: HTTP 302",
+   "kind": "ErrExternalRedirect"
+  },
+  "vworld/common text": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "text/plain",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": "hello"
+   },
+   "error": "external provider가 오류를 반환했습니다: VWorld 성공 envelope를 확인할 수 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "vworld/common transport error": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "error": "external call https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key=REDACTED&request=GetCoord&service=address&type=road: Get \"https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key=REDACTED&request=GetCoord&service=address&type=road\": dial REDACTED REDACTED REDACTED"
+  },
+  "vworld/count": {
+   "error": "count는 1~1000 정수여야 합니다"
+  },
+  "vworld/data": {
+   "requests": [
+    "GET https://api.vworld.kr/req/data?data=LT_C_ADSIGG_INFO&domain=https%3A%2F%2Fexample.com%2Fmap%3Fa%3D1&format=json&geomFilter=POINT%28127+37%29&key={QUERY-KEY}&page=2&request=GetFeature&service=data&size=10 {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "GetFeature",
+    "body": {
+     "response": {
+      "result": {
+       "n": 1
+      },
+      "status": "OK"
+     }
+    }
+   }
+  },
+  "vworld/domain": {
+   "error": "VWorld 등록 domain이 유효한 HTTP(S) URL이 아닙니다"
+  },
+  "vworld/empty param": {
+   "error": "crs는 비어 있지 않은 4096자 이하 단일 값이어야 합니다"
+  },
+  "vworld/enum": {
+   "error": "type=\"nope\"은 공식 enum에 없습니다"
+  },
+  "vworld/enum upper case": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=ROAD {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": {
+     "response": {
+      "result": {
+       "n": 1
+      },
+      "status": "OK"
+     }
+    }
+   }
+  },
+  "vworld/feature_count": {
+   "error": "feature_count는 1~1000 정수여야 합니다"
+  },
+  "vworld/height": {
+   "error": "height는 1~2048 정수여야 합니다"
+  },
+  "vworld/i": {
+   "error": "i는 0 이상의 정수여야 합니다"
+  },
+  "vworld/injected data": {
+   "error": "data는 odeduck이 주입하므로 params에 넣지 마세요"
+  },
+  "vworld/injected key": {
+   "error": "key는 odeduck이 주입하므로 params에 넣지 마세요"
+  },
+  "vworld/key newline": {
+   "error": "VWorld key는 비어 있지 않은 4096자 이하 단일 값이어야 합니다"
+  },
+  "vworld/maxfeatures": {
+   "error": "maxfeatures는 1~1000 정수여야 합니다"
+  },
+  "vworld/no filter": {
+   "error": "VWorld GetFeature는 geomFilter 또는 attrFilter 중 하나가 필요합니다"
+  },
+  "vworld/no status": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": {
+     "x": 1
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: VWorld response.status가 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "vworld/not implemented": {
+   "error": "pk=90000001 VWorld/unimplemented 자동 호출은 아직 구현되지 않았습니다"
+  },
+  "vworld/ogc exception": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wfs?key={QUERY-KEY}&request=GetFeature&service=WFS&typename=x {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "wfs.GetFeature",
+    "body": {}
+   },
+   "error": "external provider가 오류를 반환했습니다: VWorld OGC ExceptionReport",
+   "kind": "ErrExternalProvider"
+  },
+  "vworld/ogc json error": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wfs?key={QUERY-KEY}&request=GetFeature&service=WFS&typename=x {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "wfs.GetFeature",
+    "body": {
+     "response": {
+      "error": "x",
+      "status": "ERROR"
+     }
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: status=ERROR error=x",
+   "kind": "ErrExternalProvider"
+  },
+  "vworld/ogc json ok": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wfs?key={QUERY-KEY}&request=GetFeature&service=WFS&typename=x {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "wfs.GetFeature",
+    "body": {
+     "response": {
+      "result": {
+       "n": 1
+      },
+      "status": "OK"
+     }
+    }
+   }
+  },
+  "vworld/ogc wrong root": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wfs?key={QUERY-KEY}&request=GetFeature&service=WFS&typename=x {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "wfs.GetFeature",
+    "body": {}
+   },
+   "error": "external provider가 오류를 반환했습니다: VWorld OGC wfs.GetFeature 성공 envelope를 확인할 수 없습니다",
+   "kind": "ErrExternalProvider"
+  },
+  "vworld/page": {
+   "error": "page는 1 이상의 정수여야 합니다"
+  },
+  "vworld/provider error": {
+   "requests": [
+    "GET https://api.vworld.kr/req/address?address=%ED%8C%90%EA%B5%90%EB%A1%9C+242%2B1%26x&key={QUERY-KEY}&request=GetCoord&service=address&type=road {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "GetCoord",
+    "body": {
+     "response": {
+      "error": {
+       "code": "INVALID_KEY"
+      },
+      "status": "ERROR"
+     }
+    }
+   },
+   "error": "external provider가 오류를 반환했습니다: status=ERROR error=map[code:INVALID_KEY]",
+   "kind": "ErrExternalProvider"
+  },
+  "vworld/required": {
+   "error": "VWorld GetCoord에는 address가 필요합니다"
+  },
+  "vworld/search": {
+   "requests": [
+    "GET https://api.vworld.kr/req/search?category=L4&key={QUERY-KEY}&query=%EC%82%BC%ED%8F%89%EB%8F%99&request=search&service=search&type=district {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/json",
+    "delivery": "LINK",
+    "operation": "Search",
+    "body": {
+     "response": {
+      "result": {
+       "n": 1
+      },
+      "status": "OK"
+     }
+    }
+   }
+  },
+  "vworld/size": {
+   "error": "size는 1~1000 정수여야 합니다"
+  },
+  "vworld/startindex": {
+   "error": "startindex는 0 이상의 정수여야 합니다"
+  },
+  "vworld/unknown param": {
+   "error": "nope는 VWorld GetCoord의 공식 요청변수가 아닙니다"
+  },
+  "vworld/unreviewed data": {
+   "error": "pk=90000001 VWorld/data 자동 호출은 아직 구현되지 않았습니다"
+  },
+  "vworld/wfs.GetCapabilities": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wfs?key={QUERY-KEY}&request=GetCapabilities&service=WFS {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "wfs.GetCapabilities",
+    "body": {}
+   }
+  },
+  "vworld/wfs.GetFeature": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wfs?count=10&key={QUERY-KEY}&request=GetFeature&service=WFS&typename=x {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "wfs.GetFeature",
+    "body": {}
+   }
+  },
+  "vworld/width": {
+   "error": "width는 1~2048 정수여야 합니다"
+  },
+  "vworld/wms.GetCapabilities": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wms?key={QUERY-KEY}&request=GetCapabilities&service=WMS {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "wms.GetCapabilities",
+    "body": {}
+   }
+  },
+  "vworld/wms.GetFeatureInfo": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wms?bbox=1%2C2%2C3%2C4&height=1&i=0&j=0&key={QUERY-KEY}&layers=x&query_layers=x&request=GetFeatureInfo&service=WMS&width=1 {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "application/xml",
+    "delivery": "LINK",
+    "operation": "wms.GetFeatureInfo",
+    "body": {}
+   }
+  },
+  "vworld/wms.GetMap": {
+   "requests": [
+    "GET https://api.vworld.kr/req/wms?bbox=37%2C127%2C38%2C128&height=256&key={QUERY-KEY}&layers=lt_c_adsigg&request=GetMap&service=WMS&transparent=TRUE&width=256 {\"Accept\":[\"application/json,application/xml,image/png\"],\"User-Agent\":[\"odeduck (+https://github.com/JungHoonGhae/odeduck)\"]}"
+   ],
+   "result": {
+    "status": 200,
+    "contentType": "image/png",
+    "bodyEncoding": "base64",
+    "delivery": "LINK",
+    "operation": "wms.GetMap",
+    "body": "UE5H"
+   }
+  }
+ }
+}
