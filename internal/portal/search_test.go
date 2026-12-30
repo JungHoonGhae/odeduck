@@ -2,6 +2,7 @@ package portal
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -107,5 +108,45 @@ func TestSearchDatasetsDetectsFileWithAutomaticOpenAPI(t *testing.T) {
 	}
 	if got := strings.Join(datasets[0].Formats, ","); got != "CSV,JSON,XML" {
 		t.Fatalf("formats = %q", got)
+	}
+}
+
+// 포털 통합 검색은 파일데이터 묶음을 오픈API 묶음보다 먼저 보여 준다. 화면 순서를 그대로 이으면
+// 파일이 다섯 건 이상일 때 API는 제목이 정확히 맞아도 6위 아래로 밀린다(2026-12-30 관측).
+func TestSearchDatasetsMergesPortalGroupsByTitle(t *testing.T) {
+	item := func(pk, kind, title string) string {
+		return fmt.Sprintf(`<li class="apply-result-item"><div class="apply-result-link"><a href="/data/%s/%s.do">%s</a></div></li>`, pk, kind, title)
+	}
+	page := func(items ...string) string { return "<ul>" + strings.Join(items, "") + "</ul>" }
+	tests := []struct {
+		name, keyword, body, want string
+	}{
+		{"정확한 API가 무관한 파일보다 앞선다", "사업자등록 상태조회", page(
+			item("1", "fileData", "나라장터 부정당제재 내역"), item("2", "fileData", "건설기계사업자 현황"),
+			item("3", "openapi", "사업자등록정보 진위확인 및 상태조회 서비스"), item("4", "openapi", "방문판매 현황"),
+		), "3,1,2,4"},
+		{"같은 묶음 안의 포털 순서는 바꾸지 않는다", "상권 현황", page(
+			item("1", "fileData", "점포 이력"), item("2", "fileData", "상권 현황"), item("3", "openapi", "점포 조회"),
+		), "1,2,3"},
+		{"제목 일치가 같으면 화면 순서를 지킨다", "버스 정류장", page(
+			item("1", "fileData", "버스 정류장 위치"), item("2", "openapi", "버스 정류장 조회"),
+		), "1,2"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, tt.body) }))
+			defer srv.Close()
+			got, err := New(fetch.New(fetch.WithDelay(0)), WithBaseURL(srv.URL)).SearchDatasets(context.Background(), SearchOptions{Keyword: tt.keyword})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var pks []string
+			for _, d := range got {
+				pks = append(pks, d.PublicDataPk)
+			}
+			if strings.Join(pks, ",") != tt.want {
+				t.Fatalf("순서 = %v, want %s", pks, tt.want)
+			}
+		})
 	}
 }

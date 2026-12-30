@@ -80,12 +80,13 @@ func (c *Client) SearchDatasets(ctx context.Context, opts SearchOptions) ([]Data
 		return nil, err
 	}
 
-	var out []Dataset
+	var groups [][]Dataset
+	lastKind := ""
 	seen := map[string]bool{}
 	// One .apply-result-item per dataset, as of the 2026-08 portal redesign
 	// (KRDS). A keyword search without dType groups the items under 파일데이터 /
 	// 오픈API / 연계데이터 headings; the items themselves are identical either way,
-	// so a flat sweep reads both layouts.
+	// so one sweep reads both layouts and a change of link kind starts a group.
 	doc.Find(".apply-result-item").Each(func(_ int, item *goquery.Selection) {
 		link := item.Find(`.apply-result-link a[href*="/data/"]`).First()
 		href, _ := link.Attr("href")
@@ -142,9 +143,53 @@ func (c *Client) SearchDatasets(ctx context.Context, opts SearchOptions) ([]Data
 				d.ApplyCount = atoiLoose(value)
 			}
 		})
-		out = append(out, d)
+		kind := "file"
+		if rePkAPI.MatchString(href) {
+			kind = "api"
+		}
+		if kind != lastKind {
+			groups = append(groups, nil)
+			lastKind = kind
+		}
+		groups[len(groups)-1] = append(groups[len(groups)-1], d)
 	})
-	return out, nil
+	return mergeGroups(opts.Keyword, groups), nil
+}
+
+// mergeGroups joins the portal's per-type result groups into one list. The page
+// always prints 파일데이터 first, so reading it top to bottom buries an exactly
+// matching API below unrelated files. Order inside a group stays the portal's;
+// across groups the next item is the head whose title contains the most query
+// words, and a tie keeps the page order.
+func mergeGroups(keyword string, groups [][]Dataset) []Dataset {
+	words := strings.Fields(strings.ToLower(keyword))
+	matched := func(d Dataset) int {
+		title := strings.ToLower(strings.ReplaceAll(d.Title, " ", ""))
+		n := 0
+		for _, word := range words {
+			if strings.Contains(title, word) {
+				n++
+			}
+		}
+		return n
+	}
+	var out []Dataset
+	for {
+		best, bestMatched := -1, -1
+		for i, group := range groups {
+			if len(group) == 0 {
+				continue
+			}
+			if n := matched(group[0]); n > bestMatched {
+				best, bestMatched = i, n
+			}
+		}
+		if best < 0 {
+			return out
+		}
+		out = append(out, groups[best][0])
+		groups[best] = groups[best][1:]
+	}
 }
 
 func appendFormat(formats []string, value string) []string {
