@@ -12,18 +12,6 @@ import (
 	"github.com/JungHoonGhae/odeduck/internal/fetch"
 )
 
-var safetyKorea = externalProvider{
-	ExternalProviderAdapterInfo: ExternalProviderAdapterInfo{
-		ID: "safetykorea", Revision: 2, Provider: "SafetyKorea",
-		Canaries: []ExternalProviderAdapterCanary{
-			{Variant: "openapi-hub", PK: "15116894", URL: "https://www.safetykorea.kr/release/openapi"},
-		},
-	},
-	auth:           ExternalAuthContract{Type: "api_key", Placement: "header", Name: "AuthKey", CredentialScope: "https://www.safetykorea.kr/openapi/api/"},
-	keyListedFirst: true,
-	contractFor:    safetyKoreaAdapter{}.ContractFor,
-}
-
 var vWorld = externalProvider{
 	ExternalProviderAdapterInfo: ExternalProviderAdapterInfo{
 		ID: "vworld", Revision: 3, Provider: "VWorld",
@@ -70,8 +58,6 @@ func (c *ExternalCaller) callLegacy(ctx context.Context, contract *ExternalContr
 	var req *http.Request
 	var err error
 	switch contract.AdapterID {
-	case "safetykorea":
-		req, err = buildSafetyKoreaRequest(ctx, contract, operation, params, credential)
 	case "vworld":
 		req, err = buildVWorldRequest(ctx, contract, operation, params, credential)
 	case "opendart":
@@ -99,48 +85,6 @@ func (c *ExternalCaller) callLegacy(ctx context.Context, contract *ExternalContr
 		return result, fmt.Errorf("%w: %s", ErrExternalProvider, providerErr)
 	}
 	return result, nil
-}
-
-func buildSafetyKoreaRequest(ctx context.Context, contract *ExternalContract, operation string, params map[string]string, credential ExternalCredential) (*http.Request, error) {
-	if contract.Auth.Placement != "header" || contract.Auth.Name != "AuthKey" ||
-		contract.Auth.CredentialScope != "https://www.safetykorea.kr/openapi/api/" {
-		return nil, fmt.Errorf("SafetyKorea credential contract가 현재 구현과 일치하지 않습니다")
-	}
-	spec, ok := safetyKoreaOperationFor(operation)
-	if !ok {
-		return nil, fmt.Errorf("SafetyKorea operation %q은 지원하지 않습니다", operation)
-	}
-	required := make([]string, 0, len(spec.operation.Params))
-	for _, param := range spec.operation.Params {
-		if isRequired(param.Required) {
-			required = append(required, param.Name)
-		}
-	}
-	if len(params) != len(required) {
-		return nil, fmt.Errorf("%s 요청변수는 %s만 허용합니다", operation, strings.Join(required, ", "))
-	}
-	for _, name := range required {
-		if err := validateExternalParam(name, params[name]); err != nil {
-			return nil, err
-		}
-	}
-	if len(spec.keyOptions) > 0 && !spec.keyOptions[params["conditionKey"]] {
-		return nil, fmt.Errorf("%s conditionKey %q은 공식 enum에 없습니다", operation, params["conditionKey"])
-	}
-	u := &url.URL{Scheme: "https", Host: "www.safetykorea.kr", Path: spec.path}
-	q := u.Query()
-	for _, name := range required {
-		q.Set(name, params[name])
-	}
-	u.RawQuery = q.Encode()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("AuthKey", credential.Key)
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", fetch.DefaultUserAgent)
-	return req, nil
 }
 
 func buildVWorldRequest(ctx context.Context, contract *ExternalContract, operation string, params map[string]string, credential ExternalCredential) (*http.Request, error) {
@@ -315,18 +259,6 @@ func externalProviderError(contract *ExternalContract, operation string, result 
 	}
 	root, structured := result.Body.(map[string]any)
 	switch contract.AdapterID {
-	case "safetykorea":
-		if !structured {
-			return "SafetyKorea 성공 envelope를 확인할 수 없습니다"
-		}
-		code, exists := root["resultCode"]
-		if !exists {
-			return "SafetyKorea resultCode가 없습니다"
-		}
-		if fmt.Sprint(code) == "2000" {
-			return ""
-		}
-		return fmt.Sprintf("resultCode=%v resultMsg=%v", code, root["resultMsg"])
 	case "vworld":
 		if contract.ProviderFamily == "ogc" {
 			return vWorldOGCError(operation, result, root, structured)
