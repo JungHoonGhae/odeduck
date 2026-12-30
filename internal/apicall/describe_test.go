@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -234,6 +235,90 @@ func TestDescribeLoadsEveryKRDSOperationFragment(t *testing.T) {
 	}
 	if spec.Operations[1].Name != "충전소 정보" || spec.Operations[1].Params[0].Name != "numOfRows" {
 		t.Errorf("second operation = %+v", spec.Operations[1])
+	}
+}
+
+// krdsOperationPage serves a two-operation KRDS page: the first operation is
+// inline with h4 headings, the second comes from the fragment endpoint.
+func krdsOperationPage(t *testing.T, fragment string) *httptest.Server {
+	t.Helper()
+	const page = `<html><body>
+		<ul><li><strong class="key">API 유형</strong><div class="value">REST</div></li></ul>
+		<input id="publicDataDetailPk" value="detail-1"><input id="publicDataPk" value="15000908">
+		<select id="open_api_detail_select">
+			<option value="19898">예비후보자</option><option value="19899">후보자</option>
+		</select>
+		<div id="apiDetailFunctionDiv"><div class="data-report-group">
+			<ul><li><strong class="key">요청주소</strong><div class="value">https://apis.data.go.kr/test/getFirst</div></li></ul>
+			<h4>요청변수(Request Parameter)</h4><table>
+				<thead><tr><th>항목명(영문)</th><th>항목구분</th><th>샘플데이터</th><th>항목설명</th></tr></thead>
+				<tbody><tr><td>pageNo</td><td>옵션</td><td>1</td><td>페이지번호</td></tr></tbody>
+			</table>
+		</div></div></body></html>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=UTF-8")
+		if r.Method == http.MethodGet {
+			_, _ = w.Write([]byte(page))
+			return
+		}
+		_, _ = w.Write([]byte(fragment))
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// Observed 2026-12-30: the portal's selected-operation fragment labels its sections with
+// h3.detail-subsection-heading while the operation inlined in the page keeps h4.
+func TestDescribeReadsKRDSFragmentWithH3SectionHeadings(t *testing.T) {
+	fragment, err := os.ReadFile("testdata/krds-operation-fragment-h3.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := krdsOperationPage(t, string(fragment))
+	spec, err := Describe(context.Background(), fetch.New(fetch.WithDelay(0)), srv.URL, "15000908")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(spec.Operations) != 2 {
+		t.Fatalf("operations = %+v", spec.Operations)
+	}
+	if first := spec.Operations[0]; len(first.Params) != 1 || first.Params[0].Name != "pageNo" {
+		t.Errorf("h4 operation = %+v", first)
+	}
+	want := []Param{
+		{Name: "numOfRows", Required: "옵션", Sample: "10", Desc: "한 페이지 결과 수"},
+		{Name: "sgId", Required: "필수", Sample: "20231011", Desc: "선거ID"},
+	}
+	second := spec.Operations[1]
+	if !slices.Equal(second.Params, want) || second.RawHTML != "" {
+		t.Errorf("h3 operation params = %+v, rawHtml %d bytes; want %+v without rawHtml", second.Params, len(second.RawHTML), want)
+	}
+	if missing := MissingRequired(&second, nil); !slices.Equal(missing, []string{"sgId"}) {
+		t.Errorf("missing required = %v, want sgId", missing)
+	}
+	if len(spec.Warnings) != 0 {
+		t.Errorf("warnings = %v, want none for a fully read page", spec.Warnings)
+	}
+}
+
+// A request table that cannot be read must say so: an empty params list alone
+// reads as "this operation needs no parameters".
+func TestDescribeWarnsWhenRequestVariablesAreUnreadable(t *testing.T) {
+	srv := krdsOperationPage(t, `<div class="data-report-group">
+		<ul><li><strong class="key">요청주소</strong><div class="value">https://apis.data.go.kr/test/getSecond</div></li></ul>
+		<p>요청변수(Request Parameter)</p><table>
+			<thead><tr><th>항목명(영문)</th><th>항목구분</th></tr></thead>
+			<tbody><tr><td>sgId</td><td>필수</td></tr></tbody>
+		</table></div>`)
+	spec, err := Describe(context.Background(), fetch.New(fetch.WithDelay(0)), srv.URL, "15000908")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(spec.Operations) != 2 || len(spec.Operations[1].Params) != 0 || spec.Operations[1].RawHTML == "" {
+		t.Fatalf("operations = %+v", spec.Operations)
+	}
+	if len(spec.Warnings) != 1 || !strings.Contains(spec.Warnings[0], "후보자") || !strings.Contains(spec.Warnings[0], "요청변수") {
+		t.Fatalf("warnings = %q, want one naming the unread operation", spec.Warnings)
 	}
 }
 

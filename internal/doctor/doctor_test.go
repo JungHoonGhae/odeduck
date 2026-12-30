@@ -44,7 +44,7 @@ func fixtureServer(t *testing.T) *httptest.Server {
 			w.Write([]byte(`{"swagger":"2.0","host":"api.odcloud.kr","basePath":"/api/15127058/v1","schemes":["https"],"paths":{"/getRows":{"get":{"summary":"월별 승하차 조회","parameters":[{"name":"page","in":"query","required":true}]}}}}`))
 		case "/catalog/" + FileCanaryPK + "/fileData.json":
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"name":"전국지식산업센터현황","creator":{"name":"한국산업단지공단"},"encodingFormat":"CSV"}`))
+			w.Write([]byte(`{"name":"전국지식산업센터현황","creator":{"name":"한국산업단지공단"},"license":{"name":"이용허락범위 제한 없음","@type":"CreativeWork"},"encodingFormat":"CSV"}`))
 		case "/data/" + FileCanaryPK + "/fileData.do":
 			w.Write([]byte(`<script>fileDetailObj.fn_fileDataDown('15117154','10','FILE_CANARY','1','센터.csv')</script>`))
 		case "/tcs/dss/selectFileDataDownload.do":

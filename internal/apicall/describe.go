@@ -325,6 +325,12 @@ func Describe(ctx context.Context, f *fetch.Client, baseURL, pk string) (*APISpe
 		})
 
 		spec.Operations = dedupeOperations(spec.Operations)
+		for _, op := range spec.Operations {
+			if len(op.Params) == 0 && op.RawHTML != "" {
+				spec.Warnings = append(spec.Warnings, fmt.Sprintf(
+					"상세기능 %q의 요청변수를 표에서 읽지 못했습니다 — 요청변수가 없다는 뜻이 아니니 rawHtml에서 필수 변수를 확인하세요", op.Name))
+			}
+		}
 
 		// Page-level endpoint fallback: many REST datasets carry the endpoint URL
 		// somewhere on the page while documenting no 요청변수 table at all. Surfacing
@@ -943,7 +949,8 @@ func labeledValue(root *goquery.Selection, label string) (*goquery.Selection, bo
 // parseParams reads the 요청변수 (request parameter) table inside an operation
 // section. 요청변수 and 출력결과 (response) tables share an identical header row
 // (항목명(영문), ...), so column-header matching alone can't tell them apart —
-// instead this walks headings and tables in document order and only parses a
+// instead this walks headings (h4, or h3 in the portal's selected-operation
+// fragments as observed 2026-12-30) and tables in document order and only parses a
 // table anchored under the nearest preceding 요청변수/Request Parameter
 // heading, never under 출력결과/Response. Response fields (resultCode,
 // resultMsg, ...) can therefore never be misattributed as request params. If
@@ -952,8 +959,8 @@ func labeledValue(root *goquery.Selection, label string) (*goquery.Selection, bo
 func parseParams(sel *goquery.Selection) []Param {
 	var params []Param
 	heading := ""
-	sel.Find("h4, table").EachWithBreak(func(_ int, node *goquery.Selection) bool {
-		if goquery.NodeName(node) == "h4" {
+	sel.Find("h3, h4, table").EachWithBreak(func(_ int, node *goquery.Selection) bool {
+		if goquery.NodeName(node) != "table" {
 			heading = cleanText(node.Text())
 			return true
 		}
