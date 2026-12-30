@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"bytes"
 	"context"
 	"encoding/csv"
 	"encoding/json"
@@ -14,8 +15,10 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/JungHoonGhae/odeduck/internal/fetch"
+	"golang.org/x/text/encoding/korean"
 )
 
 const (
@@ -146,13 +149,21 @@ func (s *OfficialFileSource) Sync(ctx context.Context, rawScope string, _ int, p
 	}
 
 	limited := &io.LimitedReader{R: response.Body, N: maxBytes + 1}
-	reader := csv.NewReader(limited)
+	body, err := io.ReadAll(limited)
+	if err != nil {
+		return nil, fmt.Errorf("공식 목록 snapshot 다운로드 실패: %w", err)
+	}
+	if limited.N <= 0 {
+		return nil, fmt.Errorf("공식 목록 snapshot이 허용 크기 %d bytes를 초과했습니다", maxBytes)
+	}
+	text, err := officialFileText(body)
+	if err != nil {
+		return nil, err
+	}
+	reader := csv.NewReader(text)
 	reader.ReuseRecord = true
 	head, err := reader.Read()
 	if err != nil {
-		if limited.N <= 0 {
-			return nil, fmt.Errorf("공식 목록 snapshot이 허용 크기 %d bytes를 초과했습니다", maxBytes)
-		}
 		return nil, fmt.Errorf("공식 목록 snapshot header 해석 실패: %w", err)
 	}
 	columns := make(map[string]int, len(head))
@@ -173,9 +184,6 @@ func (s *OfficialFileSource) Sync(ctx context.Context, rawScope string, _ int, p
 			break
 		}
 		if readErr != nil {
-			if limited.N <= 0 {
-				return nil, fmt.Errorf("공식 목록 snapshot이 허용 크기 %d bytes를 초과했습니다", maxBytes)
-			}
 			return nil, fmt.Errorf("공식 목록 snapshot CSV 해석 실패: %w", readErr)
 		}
 		entry, ok := entryFromOfficialFileSnapshot(record, columns)
@@ -187,14 +195,27 @@ func (s *OfficialFileSource) Sync(ctx context.Context, rawScope string, _ int, p
 			progress(len(entries))
 		}
 	}
-	if limited.N <= 0 {
-		return nil, fmt.Errorf("공식 목록 snapshot이 허용 크기 %d bytes를 초과했습니다", maxBytes)
-	}
 	if len(entries) == 0 {
 		return nil, fmt.Errorf("공식 목록 snapshot에 %s 데이터가 없습니다", scope)
 	}
 	sortEntries(entries)
 	return &Catalog{SyncedAt: time.Now().UTC(), Type: scope, Source: SourceOfficialFile, Entries: entries}, nil
+}
+
+// officialFileText reads the export as UTF-8, or as CP949 when the bytes are not
+// valid UTF-8: the portal has published both. The whole file decides, so a
+// single damaged byte fails instead of becoming replacement text.
+func officialFileText(body []byte) (io.Reader, error) {
+	if utf8.Valid(body) {
+		return bytes.NewReader(body), nil
+	}
+	// korean.EUCKR covers CP949, which has no code for the replacement
+	// character, so its presence always means an undecodable byte.
+	decoded, err := korean.EUCKR.NewDecoder().Bytes(body)
+	if err != nil || bytes.ContainsRune(decoded, utf8.RuneError) {
+		return nil, fmt.Errorf("공식 목록 snapshot을 UTF-8이나 CP949로 해석하지 못했습니다")
+	}
+	return bytes.NewReader(decoded), nil
 }
 
 type officialFileResolution struct {
