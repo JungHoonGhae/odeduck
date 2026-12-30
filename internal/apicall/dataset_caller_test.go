@@ -88,7 +88,7 @@ func TestDatasetCallerDispatchesKnownLinkThroughTypedProvider(t *testing.T) {
 	})
 	credentials := &fakeCredentialSource{key: "SAFETY-SECRET-123"}
 	caller := newDatasetCaller(fetch.New(fetch.WithDelay(0)), portalServer.URL, credentials,
-		newExternalCaller(&http.Client{Transport: providerTransport}, nil))
+		newExternalCaller(&http.Client{Transport: providerTransport}))
 
 	result, err := caller.Call(context.Background(), DatasetCallRequest{
 		PK: pk, Operation: "certificationDetail", Params: map[string]string{"certNum": "SU123"},
@@ -121,7 +121,7 @@ func TestDatasetCallerKeepsUnsupportedAndInsecureLinksFailClosed(t *testing.T) {
 				newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(*http.Request) (*http.Response, error) {
 					t.Fatal("blocked LINK reached provider transport")
 					return nil, nil
-				})}, nil))
+				})}))
 			_, err := caller.Call(context.Background(), DatasetCallRequest{PK: "1", Operation: "anything"})
 			if err == nil || credentials.externalReads != 0 {
 				t.Fatalf("error=%v credential reads=%d", err, credentials.externalReads)
@@ -361,7 +361,7 @@ func TestDatasetCallerSurfacesCredentialFailuresWithoutProviderRequest(t *testin
 		newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(*http.Request) (*http.Response, error) {
 			t.Fatal("credential failure reached provider transport")
 			return nil, nil
-		})}, nil))
+		})}))
 	_, err := caller.Call(context.Background(), DatasetCallRequest{
 		PK: pk, Operation: "certificationDetail", Params: map[string]string{"certNum": "SU123"},
 	})

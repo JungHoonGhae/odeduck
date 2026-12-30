@@ -209,6 +209,12 @@ func echoesCredential(value any, key string) bool {
 				return true
 			}
 		}
+	case nil, bool, float64, json.Number:
+	default:
+		// Any other shape is inspected the way it would be surfaced.
+		var plain any
+		data, err := json.Marshal(v)
+		return err != nil || json.Unmarshal(data, &plain) != nil || echoesCredential(plain, key)
 	}
 	return false
 }

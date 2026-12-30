@@ -2,16 +2,35 @@ package apicall
 
 import (
 	"net/url"
+	"slices"
 	"strings"
 )
 
-// externalProviderAdapter is the deliberately small seam for LINK providers.
-// Implementations own both recognition and the contract they can prove. They do
-// not fetch the publisher URL: it remains untrusted input, and a contract match
-// must be possible from the portal-supplied URL alone.
-type externalProviderAdapter interface {
-	ContractFor(target *url.URL) (*ExternalContract, bool)
+// externalProvider is one outside institution in one file: how its LINK URL is
+// recognized, where its key may go, how a request is described, how an answer
+// is read, and which portal records doctor watches. Adding an institution means
+// one such file and one entry in externalProviders.
+type externalProvider struct {
+	ExternalProviderAdapterInfo
+	// auth is where the institution's own key is placed and the exact HTTPS
+	// scope it may be sent below. The caller, the key store and the rule that
+	// refuses a typed key all read this one declaration.
+	auth ExternalAuthContract
+	// keyHasDomain accepts the public domain registered together with the key.
+	keyHasDomain bool
+	// keyListedFirst keeps the established order of `odeduck provider-key`.
+	keyListedFirst bool
+	// contractFor does not fetch the publisher URL: it remains untrusted input,
+	// and a match must be possible from the portal-supplied URL alone.
+	contractFor func(target *url.URL) (*ExternalContract, bool)
+	// request is nil while automatic calls are not possible.
+	request func(call externalCall) (*externalRequest, error)
+	// readAnswer returns an error unless the institution reported success.
+	readAnswer func(call externalCall, result *CallResult) error
 }
+
+// externalProviders is the only place an institution is registered.
+var externalProviders = []externalProvider{safetyKorea, vWorld, foodSafetyKorea, seoulOpenData, openDART}
 
 // ExternalProviderAdapterInfo is the public maintenance inventory for one
 // registered adapter. Doctor resolves every canary through data.go.kr and
@@ -32,87 +51,53 @@ type ExternalProviderAdapterCanary struct {
 	URL     string `json:"url"`
 }
 
-type registeredExternalProviderAdapter struct {
-	info    ExternalProviderAdapterInfo
-	adapter externalProviderAdapter
-}
-
-var externalProviderAdapters = []registeredExternalProviderAdapter{
-	{
-		info: ExternalProviderAdapterInfo{
-			ID:       "safetykorea",
-			Revision: 2,
-			Provider: "SafetyKorea",
-			Canaries: []ExternalProviderAdapterCanary{
-				{Variant: "openapi-hub", PK: "15116894", URL: "https://www.safetykorea.kr/release/openapi"},
-			},
-		},
-		adapter: safetyKoreaAdapter{},
-	},
-	{
-		info: ExternalProviderAdapterInfo{
-			ID:       "vworld",
-			Revision: 3,
-			Provider: "VWorld",
-			Canaries: []ExternalProviderAdapterCanary{
-				{Variant: "2d-data-legacy", PK: "15056910", URL: "http://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=cadastral"},
-				{Variant: "geocoder-guide", PK: "15101106", URL: "https://www.vworld.kr/dev/v4dv_geocoderguide2_s001.do"},
-				{Variant: "wms-guide", PK: "15057570", URL: "https://www.vworld.kr/dev/v4dv_wmsguide2_s001.do"},
-				{Variant: "search-guide", PK: "15058799", URL: "https://www.vworld.kr/dev/v4dv_search2_s001.do"},
-				{Variant: "data-service-list", PK: "15124014", URL: "https://www.vworld.kr/dtna/dtna_apiSvcList_s001.do?searchKeyword=%EA%B0%9C%EB%B3%84%EA%B3%B5%EC%8B%9C%EC%A7%80%EA%B0%80"},
-			},
-		},
-		adapter: vWorldAdapter{},
-	},
-	{
-		info: ExternalProviderAdapterInfo{
-			ID:       "foodsafetykorea",
-			Revision: 2,
-			Provider: "FoodSafetyKorea",
-			Canaries: []ExternalProviderAdapterCanary{
-				{Variant: "service-detail", PK: "15058359", URL: "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=656&show_cnt=10&start_idx=1&svc_no=I-0040&svc_type_cd=API_TYPE06"},
-			},
-		},
-		adapter: foodSafetyKoreaAdapter{},
-	},
-	{
-		info: ExternalProviderAdapterInfo{
-			ID:       "seoul-open-data",
-			Revision: 2,
-			Provider: "Seoul Open Data Plaza",
-			Canaries: []ExternalProviderAdapterCanary{
-				{Variant: "metro-legacy", PK: "15058052", URL: "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12764&srvType=A&serviceKind=1&currentPageNo=1"},
-				{Variant: "metro-current", PK: "15125683", URL: "https://data.seoul.go.kr/dataList/OA-15799/A/1/datasetView.do"},
-				{Variant: "general-legacy", PK: "15044244", URL: "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12033&srvType=S&serviceKind=1&currentPageNo=1"},
-				{Variant: "general-current", PK: "15058404", URL: "http://data.seoul.go.kr/dataList/OA-15442/S/1/datasetView.do"},
-			},
-		},
-		adapter: seoulOpenDataAdapter{},
-	},
-	{
-		info: ExternalProviderAdapterInfo{
-			ID:       "opendart",
-			Revision: 1,
-			Provider: "OpenDART",
-			Canaries: []ExternalProviderAdapterCanary{
-				{Variant: "corp-code-guide", PK: "15060603", URL: "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018"},
-				{Variant: "company-guide", PK: "15034604", URL: "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019002"},
-				{Variant: "list-guide", PK: "3075133", URL: "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001"},
-			},
-		},
-		adapter: openDARTAdapter{},
-	},
-}
-
 // ExternalProviderAdapters returns a copy so diagnostics and documentation can
 // enumerate coverage without being able to mutate matching order or canaries.
 func ExternalProviderAdapters() []ExternalProviderAdapterInfo {
-	infos := make([]ExternalProviderAdapterInfo, len(externalProviderAdapters))
-	for i := range externalProviderAdapters {
-		infos[i] = externalProviderAdapters[i].info
-		infos[i].Canaries = append([]ExternalProviderAdapterCanary(nil), externalProviderAdapters[i].info.Canaries...)
+	infos := make([]ExternalProviderAdapterInfo, len(externalProviders))
+	for i, provider := range externalProviders {
+		infos[i] = provider.ExternalProviderAdapterInfo
+		infos[i].Canaries = slices.Clone(provider.Canaries)
 	}
 	return infos
+}
+
+// ExternalProviderKey is one institution whose key may be stored and used.
+type ExternalProviderKey struct {
+	ID          string
+	Provider    string
+	Scope       string
+	AllowDomain bool
+}
+
+// ExternalProviderKeys lists every key namespace. A scope that is not HTTPS is
+// left out, so its key can be neither stored nor sent.
+func ExternalProviderKeys() []ExternalProviderKey {
+	var first, rest []ExternalProviderKey
+	for _, p := range externalProviders {
+		if !strings.HasPrefix(p.auth.CredentialScope, "https://") {
+			continue
+		}
+		key := ExternalProviderKey{ID: p.ID, Provider: p.Provider, Scope: p.auth.CredentialScope, AllowDomain: p.keyHasDomain}
+		if p.keyListedFirst {
+			first = append(first, key)
+		} else {
+			rest = append(rest, key)
+		}
+	}
+	return append(first, rest...)
+}
+
+// ExternalKeyParameters names the query parameters that carry a key. Anyone who
+// records requests refuses these names, whichever institution they belong to.
+func ExternalKeyParameters() []string {
+	var names []string
+	for _, p := range externalProviders {
+		if p.auth.Placement == "query" {
+			names = append(names, p.auth.Name)
+		}
+	}
+	return names
 }
 
 // knownExternalContract is deliberately a narrow, evidence-backed registry. A
@@ -120,16 +105,45 @@ func ExternalProviderAdapters() []ExternalProviderAdapterInfo {
 // documents have been inspected. A known host at an unverified path retains the
 // generic inspection_required handoff; hostname or URL words are never enough.
 func knownExternalContract(target *url.URL) *ExternalContract {
-	for _, registered := range externalProviderAdapters {
-		contract, ok := registered.adapter.ContractFor(target)
+	for _, provider := range externalProviders {
+		contract, ok := provider.contractFor(target)
 		if !ok {
 			continue
 		}
-		contract.AdapterID = registered.info.ID
-		contract.AdapterRevision = registered.info.Revision
+		contract.AdapterID, contract.AdapterRevision, contract.Provider = provider.ID, provider.Revision, provider.Provider
+		if contract.Auth == nil {
+			auth := provider.auth
+			contract.Auth = &auth
+		}
 		return contract
 	}
 	return nil
+}
+
+// externalOperation ties a surfaced operation to its private endpoint, so the
+// published contract and the request check read the same parameter table.
+type externalOperation struct {
+	operation ExternalOperation
+	path      string
+	fixed     map[string]string // query values the caller may not choose
+	enums     map[string]map[string]bool
+}
+
+func findOperation(operations []externalOperation, name string) (externalOperation, bool) {
+	i := slices.IndexFunc(operations, func(o externalOperation) bool { return o.operation.Name == name })
+	if i < 0 {
+		return externalOperation{}, false
+	}
+	return operations[i], true
+}
+
+func publicOperations(operations []externalOperation) []ExternalOperation {
+	public := make([]ExternalOperation, len(operations))
+	for i := range operations {
+		public[i] = operations[i].operation
+		public[i].Params = slices.Clone(public[i].Params)
+	}
+	return public
 }
 
 // providerURLShape applies the checks shared by every matcher. Individual

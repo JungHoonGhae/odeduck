@@ -13,21 +13,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JungHoonGhae/odeduck/internal/apicall"
 	"github.com/JungHoonGhae/odeduck/internal/portal"
 )
-
-type providerDefinition struct {
-	ID          string
-	Scope       string
-	AllowDomain bool
-}
-
-var providerDefinitions = []providerDefinition{
-	{ID: "safetykorea", Scope: "https://www.safetykorea.kr/openapi/api/"},
-	{ID: "foodsafetykorea", Scope: "https://openapi.foodsafetykorea.go.kr/api/"},
-	{ID: "vworld", Scope: "https://api.vworld.kr/req/", AllowDomain: true},
-	{ID: "opendart", Scope: "https://opendart.fss.or.kr/api/"},
-}
 
 // Credential is the provider-issued key plus optional public registration
 // metadata. Domain is not a secret, but it lives beside the key so a VWorld key
@@ -47,22 +35,24 @@ type ProviderStatus struct {
 
 var ErrNotConfigured = errors.New("provider credential이 설정되지 않았습니다")
 
-func definition(provider string) (providerDefinition, bool) {
+// definition reads the provider modules' own declarations, so a key namespace
+// and the scope its key is sent below cannot disagree.
+func definition(provider string) (apicall.ExternalProviderKey, bool) {
 	provider = strings.TrimSpace(provider)
-	for _, candidate := range providerDefinitions {
+	for _, candidate := range apicall.ExternalProviderKeys() {
 		if candidate.ID == provider {
 			return candidate, true
 		}
 	}
-	return providerDefinition{}, false
+	return apicall.ExternalProviderKey{}, false
 }
 
 // ProviderIDs returns the fixed credential namespaces understood by the local
 // store. CLI help and adapter diagnostics use this inventory so a new invoker
 // cannot silently advertise a provider whose key can never be configured.
 func ProviderIDs() []string {
-	ids := make([]string, 0, len(providerDefinitions))
-	for _, def := range providerDefinitions {
+	var ids []string
+	for _, def := range apicall.ExternalProviderKeys() {
 		ids = append(ids, def.ID)
 	}
 	return ids
@@ -132,7 +122,7 @@ func Set(provider string, credential Credential) error {
 	})
 }
 
-func validateCredential(def providerDefinition, credential Credential) error {
+func validateCredential(def apicall.ExternalProviderKey, credential Credential) error {
 	if credential.Key != strings.TrimSpace(credential.Key) || len(credential.Key) < 8 || len(credential.Key) > 4096 ||
 		strings.ContainsAny(credential.Key, "\r\n\x00") {
 		return fmt.Errorf("provider key는 앞뒤 공백·줄바꿈 없이 8~4096자여야 합니다")
@@ -146,7 +136,7 @@ func validateCredential(def providerDefinition, credential Credential) error {
 	u, err := url.Parse(credential.Domain)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" ||
 		u.User != nil || u.Fragment != "" {
-		return fmt.Errorf("VWorld domain은 userinfo·fragment가 없는 HTTP(S) URL이어야 합니다")
+		return fmt.Errorf("%s domain은 userinfo·fragment가 없는 HTTP(S) URL이어야 합니다", def.Provider)
 	}
 	return nil
 }
@@ -194,8 +184,8 @@ func Delete(provider string) error {
 }
 
 func Status() ([]ProviderStatus, error) {
-	statuses := make([]ProviderStatus, 0, len(providerDefinitions))
-	for _, def := range providerDefinitions {
+	statuses := []ProviderStatus{}
+	for _, def := range apicall.ExternalProviderKeys() {
 		status := ProviderStatus{Provider: def.ID, Scope: def.Scope}
 		credential, err := Get(def.ID, def.Scope)
 		switch {
@@ -211,7 +201,7 @@ func Status() ([]ProviderStatus, error) {
 	return statuses, nil
 }
 
-// ClearAll removes only the three fixed provider credential files. Public
+// ClearAll removes only the registered provider credential files. Public
 // catalogues and browser/session state are outside this directory.
 func ClearAll() error {
 	roots, err := portal.ConfigDirsForCleanup()
@@ -221,7 +211,7 @@ func ClearAll() error {
 	var cleanupErrors []error
 	for _, root := range roots {
 		credentialRoot := filepath.Join(root, "provider-credentials")
-		for _, def := range providerDefinitions {
+		for _, def := range apicall.ExternalProviderKeys() {
 			path := filepath.Join(credentialRoot, def.ID+".json")
 			if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 				cleanupErrors = append(cleanupErrors, fmt.Errorf("%s (%s): %w", def.ID, root, err))

@@ -244,8 +244,8 @@ func TestOnlyOneExternalProviderAdapterMatchesEachCanary(t *testing.T) {
 				t.Fatal(err)
 			}
 			matches := 0
-			for _, registered := range externalProviderAdapters {
-				if _, ok := registered.adapter.ContractFor(target); ok {
+			for _, registered := range externalProviders {
+				if _, ok := registered.contractFor(target); ok {
 					matches++
 				}
 			}
