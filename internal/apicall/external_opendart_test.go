@@ -267,6 +267,19 @@ func TestOpenDARTGoalKeepsNoDataAndFilingLinks(t *testing.T) {
 	}
 	gaps := func() int { g, _ := state["gaps"].([]any); return len(g) }
 
+	out, raw, failed := callTool(t, session, "goal", map[string]any{"sessionId": started["sessionId"], "revision": state["revision"], "fullState": true,
+		"decision": map[string]any{"action": "sample", "sample": map[string]any{"pk": dartListPK, "delivery": "api", "operation": "list",
+			"params": map[string]any{"corp_code": "00000001", "crtfc_key": "typed-by-the-model"}}}})
+	if strings.Contains(raw, "typed-by-the-model") {
+		t.Fatalf("직접 넣은 인증키가 goal 기록에 남았습니다: %s", raw)
+	}
+	if !failed {
+		state = out["state"].(map[string]any)
+		if attempts, _ := state["sampleAttempts"].([]any); len(attempts) != 0 {
+			t.Fatalf("인증키가 든 요청이 시도로 기록됐습니다: %v", attempts)
+		}
+	}
+
 	before := gaps()
 	if attempt, raw := list("00000002"); attempt["status"] != "no_data" || attempt["failureKind"] != nil || !strings.HasSuffix(fmt.Sprint(attempt["sourceUrl"]), page) || gaps() != before {
 		t.Fatalf("자료 없음이 실패로 남았습니다: %v\n%s", attempt, raw)

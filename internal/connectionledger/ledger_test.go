@@ -167,6 +167,7 @@ func TestAssessmentValidationRejectsUnsafeOrUnprovenEvidence(t *testing.T) {
 		{"empty expected keys", func(a *Assessment) { a.ExpectedKeys = nil }, "expectedKeys"},
 		{"missing incremental value", func(a *Assessment) { a.IncrementalValue = " " }, "incrementalValue"},
 		{"credential in reason", func(a *Assessment) { a.Reason = "authorization: very-secret-value" }, "credential"},
+		{"OpenDART key in reason", func(a *Assessment) { a.Reason = "crtfc_key=abcdefghijklmnop" }, "credential"},
 		{"Korean credential marker", func(a *Assessment) { a.Reason = "인증키 abcdefghijklmnop" }, "credential"},
 		{"credential in expected keys", func(a *Assessment) {
 			a.Status, a.MatchMethod, a.Sample = StatusBlocked, "unresolved", nil

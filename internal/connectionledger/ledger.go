@@ -36,7 +36,7 @@ const (
 )
 
 var relationPattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]{2,63}$`)
-var credentialMaterialPattern = regexp.MustCompile(`(?i)(service[_-]?key|api[_-]?key|access[_-]?token|authorization|secret|bearer|인증키|일반인증키|인코딩키|디코딩키)\s*[:=]?\s*[a-z0-9%._~+/=-]{12,}`)
+var credentialMaterialPattern = regexp.MustCompile(`(?i)(service[_-]?key|crtfc[_-]?key|api[_-]?key|access[_-]?token|authorization|secret|bearer|인증키|일반인증키|인코딩키|디코딩키)\s*[:=]?\s*[a-z0-9%._~+/=-]{12,}`)
 
 type FieldEvidence struct {
 	Key            string `json:"key" jsonschema:"expectedKeys member represented by this field"`
