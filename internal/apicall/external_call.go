@@ -110,9 +110,6 @@ func (c *ExternalCaller) Call(ctx context.Context, contract *ExternalContract, o
 		return nil, fmt.Errorf("%s provider credential이 비어 있습니다", contract.AdapterID)
 	}
 	i := slices.IndexFunc(externalProviders, func(p externalProvider) bool { return p.ID == contract.AdapterID })
-	if i >= 0 && externalProviders[i].request == nil {
-		return c.callLegacy(ctx, contract, operation, params, credential)
-	}
 	if i < 0 || externalProviders[i].request == nil {
 		return nil, fmt.Errorf("provider adapter %q의 자동 호출은 구현되지 않았습니다", contract.AdapterID)
 	}
