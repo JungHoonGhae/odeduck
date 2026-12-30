@@ -9,29 +9,28 @@ odeduck은 provider마다 MCP tool을 추가하지 않고
 
 **provider 단위 adapter는 충분히 정형화할 수 있지만, 모든 사이트를 한 raw caller로 만들 수는 없다.**
 
-공통 프레임워크가 책임지는 것은 다음과 같다.
+바깥 기관 하나는 **기관 모듈**(provider module) 하나다. `internal/apicall/external_adapter_<기관>.go` 한 파일에
+주소 알아보기, 요청 만들기, 답 풀이와 오류 해석, 인증키 자리와 범위, 점검용 주소가 모인다. 공통 호출기는
+모든 기관에 똑같이 적용되는 안전 규칙만 맡는다.
 
 ```text
 portal LINK URL
-  → exact provider matcher
-  → evidence-backed contract
-  → optional service-schema inspector
-  → provider-scoped credential
-  → typed operation/parameter validator
-  → exact HTTPS request + redirect rejection
-  → bounded response + provider error parser + credential-bearing response rejection
+  → 기관 모듈: exact URL 확인과 근거가 있는 contract
+  → 기관 모듈: operation·parameter 검사 후 scope 아래의 path·query·Accept 설명
+  → 공통 호출기: scope·HTTPS 확인, 인증키 삽입, redirect 거부, 크기 제한, 인증키가 든 응답 거부
+  → 기관 모듈: 답 풀이와 provider 오류 해석
+  → 공통 호출기: 풀이한 결과와 오류에서 인증키 재확인
 ```
 
-provider adapter가 채우는 부분은 exact host/path/query, API family, operation, 필수값·enum,
-인증 위치와 scope, provider 성공/오류 코드다. FoodSafetyKorea처럼 서비스마다 filter가 달라지는
-경우에만 공식 상세 페이지를 읽는 inspector를 추가한다. 이 분리는 새 사이트의 차이를 억지로
-하나의 규칙에 맞추지 않으면서도 보안·테스트·MCP 표면을 재사용하게 한다.
+기관 모듈이 채우는 부분은 exact host/path/query, API family, operation, 필수값·enum, 인증 위치와 scope,
+provider 성공/오류 코드다. FoodSafetyKorea처럼 서비스마다 filter가 달라지는 경우에만 공식 상세 페이지를
+읽는 inspector를 추가한다. 이 분리는 새 사이트의 차이를 억지로 하나의 규칙에 맞추지 않으면서도
+보안·테스트·MCP 표면을 재사용하게 한다.
 
 복사해서 시작할 파일:
 
-- [matcher/contract template](templates/external_adapter.go.tmpl)
+- [기관 모듈 template](templates/external_adapter.go.tmpl)
 - [contract/fail-closed test template](templates/external_adapter_test.go.tmpl)
-- [typed operation registry template](templates/external_invoker.go.tmpl)
 
 ## 현재 참조 구현
 
@@ -51,28 +50,36 @@ page와 등록하지 않은 provider는 `not_implemented` 또는 `inspection_req
 [자동 호출 타당성 조사](research/link-provider-invocation-feasibility.md), 실제 전후 효과는
 [LINK 품질 평가](research/link-search-quality-evaluation.md)에 있다.
 
-## 두 개의 깊은 경계
+## 기관 모듈과 공통 호출기
 
-### 1. Recognition adapter
+### 기관 모듈
 
-[`externalProviderAdapter`](../internal/apicall/external_adapter.go)는 메서드가 하나다.
+[`externalProvider`](../internal/apicall/external_adapter.go) 값 하나가 기관 하나다.
 
-```go
-type externalProviderAdapter interface {
-    ContractFor(target *url.URL) (*ExternalContract, bool)
-}
-```
+| 항목 | 맡는 일 |
+|---|---|
+| `ExternalProviderAdapterInfo` | 고유 ID, revision, 표시 이름, doctor가 점검할 `publicDataPk`와 주소 |
+| `auth` | 인증키 자리(header·query·path)와 이름, 보낼 수 있는 exact HTTPS scope. 호출기, 키 보관소, 직접 넣은 인증키 거부가 모두 이 선언 하나를 읽는다 |
+| `contractFor` | 포털이 반환한 URL을 exact origin·path·query로 판정하고 contract를 반환한다. 네트워크를 쓰지 않는다 |
+| `request` | operation과 ordinary parameter를 검사하고 scope 아래의 path·query·Accept만 설명한다. 호출을 막아 둔 기관은 비워 둔다 |
+| `readAnswer` | provider 성공 표시를 확인하고 결과를 정리한다. 실패는 오류로 돌려준다 |
 
-이 adapter는 네트워크를 사용하지 않는다. 포털이 반환한 URL을 exact origin, path, query
-allowlist로 판정하고 공식 근거가 있을 때만 계약을 반환한다. registry가 `adapterId`와
-`adapterRevision`을 붙인다.
+ID·revision·표시 이름과 `auth`는 registry가 contract에 붙인다. 그래서 같은 값을 두 곳에 적지 않는다.
 
-### 2. Typed invocation
+### 공통 호출기
 
 [`ExternalCaller`](../internal/apicall/external_call.go)는 raw URL이나 raw auth parameter를 받지 않는다.
-`ExternalContract + operation + ordinary params + scoped credential`만 받아 provider별 exact HTTPS
-request를 만든다. [`DatasetCaller`](../internal/apicall/dataset_caller.go)는 REST와 LINK를 한 번만
-`describe`한 뒤 이 호출기로 dispatch하므로 CLI와 MCP가 같은 경계를 사용한다.
+[`DatasetCaller`](../internal/apicall/dataset_caller.go)는 REST와 LINK를 한 번만 `describe`한 뒤 이 호출기로
+dispatch하므로 CLI와 MCP가 같은 경계를 사용한다. 아래 규칙은 호출기에만 있다.
+
+- 인증키는 `auth`가 정한 자리에만, HTTPS scope 아래로만 보낸다. scope를 벗어나는 path는 보내기 전에 거부한다.
+- redirect는 따라가지 않는다. 답과 문서는 32 MiB, 압축을 푼 답은 256 MiB까지만 읽는다.
+- 원문·구조화 값·content type·모듈이 풀어낸 결과·오류에 인증키가 있으면 전체를 거부한다.
+- 직접 넣은 인증키 이름은 `goal` 기록과 연결 근거 장부에서 거부한다. query에 놓이는 이름은 `auth`에서 읽는다.
+
+모듈은 인증키 값과 HTTP client를 받지 않는다. 키 형식은 `call.keyMatches(정규식)`로 맞는지만 묻고, 공식 문서는
+`call.inspect`로 읽는다. 모듈 파일이 통신 package를 가져오거나 호출기를 만지면
+[안전 규칙 테스트](../internal/apicall/external_provider_safety_test.go)가 실패한다.
 
 provider key는 별도 namespace에 저장한다.
 
@@ -93,39 +100,31 @@ DACL) exact credential scope에서만 읽는다. `logout`은 현재·호환 conf
 
 1. provider의 공식 문서만 사용해 application URL, credential 위치·이름·scope, 문서 버전,
    실제 HTTPS transport와 provider 오류 코드를 확인한다.
-2. template을 복사해 `ContractFor`를 구현한다. host suffix나 넓은 path prefix가 아니라 확인한
-   exact shape만 허용한다. 호출기가 아직 없으면 `InvocationNotImplemented`로 먼저 등록한다.
-3. [`externalProviderAdapters`](../internal/apicall/external_adapter.go)에 고유 ID, revision, 대표
-   `publicDataPk`와 URL variant canary를 등록한다.
+2. template을 `internal/apicall/external_adapter_<기관>.go`로 복사해 채운다. host suffix나 넓은 path prefix가
+   아니라 확인한 exact shape만 허용한다. 호출을 아직 확인하지 않았으면 `request`와 `readAnswer`를 비우고
+   `InvocationNotImplemented`로 먼저 등록한다. 공개 `contract.operations`와 요청 검사는 하나의
+   `[]externalOperation`에서 parameter·required·enum·path를 함께 읽는다. SafetyKorea와 OpenDART가 참조 구현이다.
+3. [`externalProviders`](../internal/apicall/external_adapter.go) 끝에 그 값을 한 번 더한다. 공통 코드에서 고칠
+   곳은 여기뿐이다. `provider-key`의 기관 목록, 키 scope, doctor 점검, 직접 넣은 인증키 거부가 이 등록을 따른다.
 4. 정상 URL과 same-host wrong path, apex/subdomain spoof, userinfo, fragment, non-default port,
    encoded path, unknown·empty·repeated query 거부 fixture를 추가한다.
-5. 자동 호출을 추가할 때는 raw endpoint passthrough가 아니라 typed family를
-   [`external_call.go`](../internal/apicall/external_call.go)에 등록한다. 공개 `contract.operations`와
-   request builder가 각자 다른 표를 갖지 않도록 provider 파일의 하나의 typed operation
-   registry에서 parameter·required·enum·endpoint를 함께 파생한다. SafetyKorea와 VWorld가
-   이 패턴의 참조 구현이다.
-6. `InvocationImplemented`로 올릴 때는 [`providerauth`](../internal/providerauth/store.go)의
-   provider ID·exact credential scope도 함께 등록한다. doctor가 adapter contract와 credential
-   store의 scope 조합이 일치하지 않으면 drift로 거부한다. CLI help의 provider 목록은
-   이 store inventory에서 자동 생성된다.
-7. header/query/path credential 각각에 대해 redirect rejection과 transport error의
-   raw/query/path-escaped redaction을 public seam에서 테스트한다. 응답은 원문·구조화 값·content type에
-   알려진 인증키가 있으면 전체를 거부하며 대체 값을 원천 관측처럼 반환하지 않는다.
-   response size와 timeout도 제한한다.
-8. MCP JSON round-trip, `go test ./...`, `odeduck doctor --adapters-only`와 고정 자연어 검색
+5. 요청(주소·header·query·인증키 자리), 답 풀이, provider 오류를 합성 응답으로 고정한다. 기존 기관은
+   [고정 테스트](../internal/apicall/external_provider_golden_test.go)가 맡는다. 의도한 변경일 때만
+   `go test ./internal/apicall -run Golden -update-provider-golden`으로 갱신하고 차이를 읽는다.
+6. MCP JSON round-trip, `go test ./...`, `odeduck doctor --adapters-only`와 고정 자연어 검색
    시나리오를 통과시킨다.
 
 ## 언제 inspector가 필요한가
 
-다음 조건이면 matcher에 endpoint 추측을 넣지 말고 inspector를 별도 구현한다.
+다음 조건이면 matcher에 endpoint 추측을 넣지 말고 `request`에서 `call.inspect`로 공식 문서를 읽는다.
 
 - 같은 provider에서도 service ID마다 filter나 추가 path parameter가 다르다.
 - 문서 화면이 실제 요청변수 표의 유일한 공식 source다.
 - URL alone으로 credential subtype이나 API family를 판정할 수 없다.
 
-inspector는 exact HTTPS documentation origin, service ID 일치, response size, redirect 정책을 모두
-검사해야 한다. 검사에 성공한 schema는 adapter revision·service ID·문서 URL별로 짧게 캐시하되,
-오류는 캐시하지 않고 개수와 TTL을 제한한다. 공식 schema를 읽지 못하면 호출하지 않는다.
+기관 모듈은 exact documentation origin과 service ID 일치를 검사한다. HTTPS, response size, redirect 정책과
+보관은 공통 호출기가 맡는다. 검사에 성공한 schema만 adapter ID·revision·service ID·문서 URL별로 짧게
+캐시하고, 오류는 캐시하지 않으며 개수와 TTL을 제한한다. 공식 schema를 읽지 못하면 호출하지 않는다.
 FoodSafetyKorea가 이 형태의 참조 구현이다. JavaScript 실행이나 로그인된 browser가 필요한
 provider는 일반 parser template의 범위를 벗어나므로 별도 ADR과 위협 모델이 필요하다.
 

@@ -70,12 +70,12 @@ type ExternalProviderKey struct {
 	AllowDomain bool
 }
 
-// ExternalProviderKeys lists every key namespace. A scope that is not HTTPS is
-// left out, so its key can be neither stored nor sent.
+// ExternalProviderKeys lists every key namespace. An institution that cannot be
+// called, or whose scope is not HTTPS, is left out, so its key is never stored.
 func ExternalProviderKeys() []ExternalProviderKey {
 	var first, rest []ExternalProviderKey
 	for _, p := range externalProviders {
-		if !strings.HasPrefix(p.auth.CredentialScope, "https://") {
+		if p.request == nil || !strings.HasPrefix(p.auth.CredentialScope, "https://") {
 			continue
 		}
 		key := ExternalProviderKey{ID: p.ID, Provider: p.Provider, Scope: p.auth.CredentialScope, AllowDomain: p.keyHasDomain}

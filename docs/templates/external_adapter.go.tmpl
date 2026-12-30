@@ -1,34 +1,100 @@
 // Copy this file to internal/apicall/external_adapter_<provider>.go, replace the
-// {{...}} markers, and register the adapter in externalProviderAdapters.
-// Recognition and invocation are deliberately separate: land this matcher with
-// InvocationNotImplemented first unless the typed caller is implemented and
-// covered by contract tests in the same change.
+// {{...}} markers, and append {{providerVar}} to externalProviders. No other shared
+// file changes. If the typed call is not verified yet, leave request and readAnswer
+// out, drop Operations and use InvocationNotImplemented.
 package apicall
 
-import "net/url"
+import (
+	"fmt"
+	"net/url"
+	"strings"
+)
 
-type {{providerType}}Adapter struct{}
+var {{providerVar}} = externalProvider{
+	ExternalProviderAdapterInfo: ExternalProviderAdapterInfo{
+		ID: "{{stable-id}}", Revision: 1, Provider: "{{Provider Name}}",
+		Canaries: []ExternalProviderAdapterCanary{
+			{Variant: "{{url or key variant}}", PK: "{{publicDataPk}}", URL: "{{exact portal LINK URL}}"},
+		},
+	},
+	auth: ExternalAuthContract{
+		Type: "api_key", Placement: "{{header|query|path}}", Name: "{{wire parameter name}}",
+		CredentialScope: "https://{{exact-api-origin}}/{{exact/path/prefix/}}",
+	},
+	contractFor: {{providerVar}}Contract,
+	request:     {{providerVar}}Request,
+	readAnswer:  {{providerVar}}Answer,
+}
 
-func ({{providerType}}Adapter) ContractFor(target *url.URL) (*ExternalContract, bool) {
+// One table feeds both the published contract and the request check.
+var {{providerVar}}Operations = []externalOperation{
+	{
+		operation: ExternalOperation{
+			Name: "{{operation}}", Description: "{{user-facing description}}", ResponseKind: "{{json|xml|image}}",
+			Params: []Param{
+				{Name: "{{requiredParam}}", Required: "필수", Desc: "{{official meaning}}"},
+				{Name: "{{optionalParam}}", Required: "선택", Desc: "{{official enum or bound}}"},
+			},
+		},
+		path:  "{{path below the credential scope}}",
+		enums: map[string]map[string]bool{"{{optionalParam}}": stringSet("{{allowedValue}}")},
+	},
+}
+
+func {{providerVar}}Contract(target *url.URL) (*ExternalContract, bool) {
 	host, path, ok := providerURLShape(target)
 	if !ok || !isHTTPS(target) || target.RawQuery != "" ||
 		host != "{{exact.provider.example}}" || path != "{{/exact/documentation/path}}" {
 		return nil, false
 	}
 	return &ExternalContract{
-		Provider:             "{{Provider Name}}",
 		ProviderFamily:       "{{family}}",
 		DocumentationURL:     "{{official documentation URL}}",
 		DocumentationVersion: "{{publisher version, if any}}",
 		ApplicationURL:       "{{official application URL}}",
 		AccessMode:           "{{manual_approval|provider_account_required|automatic}}",
-		Auth: &ExternalAuthContract{
-			Type:            "api_key",
-			Placement:       "{{header|query|path}}",
-			Name:            "{{wire parameter name}}",
-			CredentialScope: "https://{{exact-api-origin}}/{{exact/path/prefix/}}",
-		},
-		InvocationState: InvocationNotImplemented,
-		VerifiedAt:      "{{YYYY-MM-DD}}",
+		InvocationState:      InvocationImplemented,
+		Operations:           publicOperations({{providerVar}}Operations),
+		VerifiedAt:           "{{YYYY-MM-DD}}",
 	}, true
+}
+
+// The shared caller adds the origin and the key, and enforces HTTPS, scope,
+// redirect, size and key-exposure rules. Describe only what differs here.
+func {{providerVar}}Request(call externalCall) (*externalRequest, error) {
+	spec, ok := findOperation({{providerVar}}Operations, call.operation)
+	if !ok {
+		return nil, fmt.Errorf("{{Provider Name}} operation %q은 지원하지 않습니다", call.operation)
+	}
+	allowed := map[string]bool{}
+	for _, param := range spec.operation.Params {
+		allowed[param.Name] = true
+		if isRequired(param.Required) && strings.TrimSpace(call.params[param.Name]) == "" {
+			return nil, fmt.Errorf("{{Provider Name}} %s에는 %s가 필요합니다", call.operation, param.Name)
+		}
+	}
+	query := url.Values{}
+	for name, value := range call.params {
+		if !allowed[name] {
+			return nil, fmt.Errorf("%s는 {{Provider Name}} %s의 요청변수가 아닙니다", name, call.operation)
+		}
+		if err := validateExternalParam(name, value); err != nil {
+			return nil, err
+		}
+		if options := spec.enums[name]; options != nil && !options[value] {
+			return nil, fmt.Errorf("%s=%q은 공식 enum에 없습니다", name, value)
+		}
+		query.Set(name, value)
+	}
+	return &externalRequest{path: spec.path, query: query, accept: "application/json"}, nil
+}
+
+// Return an error unless the provider reported success. Set result.NoData only
+// when the provider itself says that no record matched.
+func {{providerVar}}Answer(_ externalCall, result *CallResult) error {
+	root, _ := result.Body.(map[string]any)
+	if code := fmt.Sprint(root["{{codeField}}"]); code != "{{successCode}}" {
+		return fmt.Errorf("{{codeField}}=%v {{messageField}}=%v", code, root["{{messageField}}"])
+	}
+	return nil
 }

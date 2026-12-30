@@ -10,8 +10,8 @@ func Test{{ProviderType}}AdapterContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	contract, ok := ({{providerType}}Adapter{}).ContractFor(target)
-	if !ok || contract.Provider != "{{Provider Name}}" ||
+	contract := knownExternalContract(target)
+	if contract == nil || contract.Provider != "{{Provider Name}}" ||
 		contract.ProviderFamily != "{{family}}" || contract.Auth == nil ||
 		contract.Auth.CredentialScope != "https://{{exact-api-origin}}/{{exact/path/prefix/}}" {
 		t.Fatalf("contract = %+v", contract)
@@ -32,15 +32,16 @@ func Test{{ProviderType}}AdapterRejectsLookalikes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if contract, ok := ({{providerType}}Adapter{}).ContractFor(target); ok {
+		if contract, ok := {{providerVar}}.contractFor(target); ok {
 			t.Errorf("lookalike %q received contract: %+v", raw, contract)
 		}
 	}
 }
 
-// When InvocationState becomes implemented, add public-seam tests that prove:
-//   - every advertised operation builds the exact official HTTPS endpoint;
+// When InvocationState becomes implemented, add public-seam tests with synthetic
+// answers that prove:
+//   - every advertised operation builds the exact official address, headers and query;
 //   - unknown operations, parameters, enums and missing required values fail;
-//   - the credential is injected only at its declared scope and never serialized;
-//   - redirects are rejected, bodies are bounded and provider error codes surface;
-//   - transport and response errors redact header/query/path credential variants.
+//   - each provider error code surfaces and "no record" is not reported as a failure.
+// HTTPS, scope, redirect, size and key-exposure rules belong to the shared caller
+// and are already proven for every module by external_provider_safety_test.go.
