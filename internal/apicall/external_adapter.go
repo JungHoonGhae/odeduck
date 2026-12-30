@@ -88,18 +88,6 @@ func ExternalProviderKeys() []ExternalProviderKey {
 	return append(first, rest...)
 }
 
-// ExternalKeyParameters names the query parameters that carry a key. Anyone who
-// records requests refuses these names, whichever institution they belong to.
-func ExternalKeyParameters() []string {
-	var names []string
-	for _, p := range externalProviders {
-		if p.auth.Placement == "query" {
-			names = append(names, p.auth.Name)
-		}
-	}
-	return names
-}
-
 // knownExternalContract is deliberately a narrow, evidence-backed registry. A
 // URL pattern is registered only after official application and authentication
 // documents have been inspected. A known host at an unverified path retains the

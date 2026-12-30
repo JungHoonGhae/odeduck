@@ -19,6 +19,8 @@ var seoulOpenData = externalProvider{
 			{Variant: "general-current", PK: "15058404", URL: "http://data.seoul.go.kr/dataList/OA-15442/S/1/datasetView.do"},
 		},
 	},
+	// The scope differs by service, so the contract supplies the complete auth.
+	auth:        ExternalAuthContract{Type: "api_key", Placement: "path", Name: "KEY"},
 	contractFor: seoulOpenDataContract,
 }
 

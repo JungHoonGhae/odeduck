@@ -178,7 +178,7 @@ count, distinct, null, duplicate 수를 함께 반환합니다. 두 API를 같�
 			for _, p := range params {
 				kv := strings.SplitN(p, "=", 2)
 				if len(kv) != 2 {
-					return fmt.Errorf("--param 은 k=v 형식이어야 합니다: %q", p)
+					return fmt.Errorf("--param 은 k=v 형식이어야 합니다: %q", apicall.MaskExternalKeys(p))
 				}
 				pm[kv[0]] = kv[1]
 			}

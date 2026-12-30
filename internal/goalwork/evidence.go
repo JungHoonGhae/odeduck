@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/JungHoonGhae/odeduck/internal/apicall"
 )
 
 const (
@@ -184,6 +186,9 @@ func credentialField(field string) bool {
 var credentialMarker = regexp.MustCompile(`(?i)(service[_ -]?key|api[_ -]?key|auth[_ -]?key|access[_ -]?token|refresh[_ -]?token|authorization|cookie|password|secret|bearer|인증키|비밀번호|접근토큰)\s*["']?\s*[:=]?\s*["']?\s*[a-z0-9%._~+/=-]{8,}`)
 
 func credentialText(value string) bool {
+	if apicall.HoldsExternalKey(value) {
+		return true
+	}
 	for i := 0; i < 3; i++ {
 		if credentialMarker.MatchString(value) {
 			return true

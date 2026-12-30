@@ -150,6 +150,19 @@ func TestStructurallyVerifiedAndReversedSupersession(t *testing.T) {
 	}
 }
 
+func TestAssessmentKeepsOrdinaryUsesOfTheWordKey(t *testing.T) {
+	for _, reason := range []string{
+		"join key: administrative_code 기준으로 연결",
+		"https://www.asiatoday.co.kr/kn/view.php?key=20240208010004362 기사 참고",
+	} {
+		a := validAssessment()
+		a.Left.Delivery, a.Reason = "LINK", reason
+		if _, err := New(filepath.Join(t.TempDir(), "evidence.jsonl")).Record(context.Background(), a); err != nil {
+			t.Errorf("%q: %v", reason, err)
+		}
+	}
+}
+
 func TestAssessmentValidationRejectsUnsafeOrUnprovenEvidence(t *testing.T) {
 	tests := []struct {
 		name string
@@ -171,6 +184,15 @@ func TestAssessmentValidationRejectsUnsafeOrUnprovenEvidence(t *testing.T) {
 		{"OpenDART key in copied URL", func(a *Assessment) {
 			a.Reason = "https://opendart.fss.or.kr/api/list.json?CRTFC-KEY%3Dabcdefghijklmnop"
 		}, "credential"},
+		{"SafetyKorea key in reason", func(a *Assessment) { a.Reason = "AuthKey: FAKE1234-TYPED-KEY" }, "provider-key set"},
+		{"FoodSafetyKorea key in transform", func(a *Assessment) { a.Transform = "keyId=FAKE1234-TYPED-KEY" }, "provider-key set"},
+		{"FoodSafetyKorea key in selector", func(a *Assessment) { a.Left.Fields[0].Selector = "/keyId=FAKE1234-TYPED-KEY" }, "provider-key set"},
+		{"VWorld key in copied URL", func(a *Assessment) {
+			a.Reason = "https://api.vworld.kr/req/address?key%3DFAKE1234-TYPED-KEY"
+		}, "provider-key set"},
+		{"VWorld key beside a LINK dataset", func(a *Assessment) {
+			a.Left.Delivery, a.Reason = "LINK", "key=FAKE1234-TYPED-KEY"
+		}, "provider-key set"},
 		{"Korean credential marker", func(a *Assessment) { a.Reason = "인증키 abcdefghijklmnop" }, "credential"},
 		{"credential in expected keys", func(a *Assessment) {
 			a.Status, a.MatchMethod, a.Sample = StatusBlocked, "unresolved", nil

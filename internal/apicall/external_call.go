@@ -129,7 +129,8 @@ func (c *ExternalCaller) Call(ctx context.Context, contract *ExternalContract, o
 	}
 	described, err := provider.request(call)
 	if err != nil {
-		return nil, err
+		// A format error quotes the rejected value, which may be a typed key.
+		return nil, maskKeyError(err, key, provider.ID)
 	}
 	req, err := newExternalRequest(ctx, provider.auth, described, key)
 	if err != nil {
