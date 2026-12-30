@@ -55,7 +55,49 @@ const (
 	StatusOK      Status = "ok"      // seam still yields data
 	StatusDrift   Status = "drift"   // seam parsed to nothing — markup likely changed
 	StatusSkipped Status = "skipped" // precondition missing (e.g. not logged in)
+
+	// StatusUnreachable means the seam could not be judged because a request got
+	// no usable answer even after retrying. It says nothing about the markup.
+	StatusUnreachable Status = "unreachable"
 )
+
+// accessRetryDelays matches the catalogue sync's transient retry. The budget is
+// shared by one run, so an outage does not repeat every check's timeouts.
+var accessRetryDelays = []time.Duration{250 * time.Millisecond, time.Second}
+
+type accessGuard struct {
+	fetch  *fetch.Client
+	delays []time.Duration
+}
+
+func newAccessGuard(fc *fetch.Client) *accessGuard {
+	return &accessGuard{fetch: fc, delays: accessRetryDelays}
+}
+
+// run separates an outage from drift. Checks can swallow a failed request and
+// report only the missing evidence, so the transport is asked instead of the
+// error text.
+func (g *accessGuard) run(ctx context.Context, probe func() Check) Check {
+	for {
+		before := g.fetch.AccessFailures()
+		check := probe()
+		if check.Status != StatusDrift || g.fetch.AccessFailures() == before {
+			return check
+		}
+		if len(g.delays) == 0 {
+			check.Status = StatusUnreachable
+			check.Detail = "접속 실패로 형식 변경 여부를 판정하지 못함 — " + check.Detail
+			return check
+		}
+		delay := g.delays[0]
+		g.delays = g.delays[1:]
+		select {
+		case <-ctx.Done():
+			g.delays = nil
+		case <-time.After(delay):
+		}
+	}
+}
 
 // Check is one diagnostic result.
 type Check struct {
@@ -72,13 +114,18 @@ func Run(ctx context.Context, fc *fetch.Client, baseURL string) []Check {
 }
 
 func runAt(ctx context.Context, fc *fetch.Client, baseURL string, now time.Time) []Check {
+	guard := newAccessGuard(fc)
 	return []Check{
-		searchCheck(ctx, fc, baseURL),
-		describeCheck(ctx, fc, baseURL),
-		combinedSwaggerCheck(ctx, fc, baseURL),
-		fileAssetCheck(ctx, fc, baseURL, FileCanaryPK, "file-asset", "datagokr-file"),
-		fileAssetCheck(ctx, fc, baseURL, SeoulFileCanaryPK, "seoul-file", "seoul-file"),
-		linkCheckAt(ctx, fc, baseURL, now),
+		guard.run(ctx, func() Check { return searchCheck(ctx, fc, baseURL) }),
+		guard.run(ctx, func() Check { return describeCheck(ctx, fc, baseURL) }),
+		guard.run(ctx, func() Check { return combinedSwaggerCheck(ctx, fc, baseURL) }),
+		guard.run(ctx, func() Check {
+			return fileAssetCheck(ctx, fc, baseURL, FileCanaryPK, "file-asset", "datagokr-file")
+		}),
+		guard.run(ctx, func() Check {
+			return fileAssetCheck(ctx, fc, baseURL, SeoulFileCanaryPK, "seoul-file", "seoul-file")
+		}),
+		guard.run(ctx, func() Check { return linkCheckAt(ctx, fc, baseURL, now) }),
 		catalogCheck(),
 		semanticCheck(),
 	}
@@ -225,11 +272,9 @@ func linkCheck(ctx context.Context, fc *fetch.Client, baseURL string) Check {
 	return linkCheckAt(ctx, fc, baseURL, time.Now())
 }
 
-// AdapterCheck runs only the provider registry canaries. It is exported for a
-// lightweight scheduled CI job that should not need a browser, portal session,
-// local catalogue, or data.go.kr API key.
+// AdapterCheck runs only the provider registry canaries.
 func AdapterCheck(ctx context.Context, fc *fetch.Client, baseURL string) Check {
-	return linkCheck(ctx, fc, baseURL)
+	return newAccessGuard(fc).run(ctx, func() Check { return linkCheck(ctx, fc, baseURL) })
 }
 
 func linkCheckAt(ctx context.Context, fc *fetch.Client, baseURL string, now time.Time) Check {

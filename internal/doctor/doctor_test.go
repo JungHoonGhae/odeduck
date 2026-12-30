@@ -288,6 +288,53 @@ func TestRunDetectsDrift(t *testing.T) {
 	}
 }
 
+// flakyFetch fails matching requests the way a lost connection does. remaining < 0
+// never recovers.
+func flakyFetch(t *testing.T, server *httptest.Server, path string, remaining int) *fetch.Client {
+	t.Helper()
+	target, err := url.Parse(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		if request.URL.Path == path && remaining != 0 {
+			remaining--
+			return nil, fmt.Errorf("dial tcp: i/o timeout")
+		}
+		clone := request.Clone(request.Context())
+		copyURL := *request.URL
+		copyURL.Scheme, copyURL.Host = target.Scheme, target.Host
+		clone.URL, clone.Host = &copyURL, target.Host
+		return http.DefaultTransport.RoundTrip(clone)
+	})
+	return fetch.New(fetch.WithDelay(0), fetch.WithHTTPClient(&http.Client{Transport: transport}))
+}
+
+// The inspector swallows a failed metadata request and only omits its evidence,
+// so without the transport's own count an outage would read as a format change.
+func TestRunSeparatesOutageFromDrift(t *testing.T) {
+	srv := fixtureServer(t)
+	defer srv.Close()
+	now := time.Date(2026, 9, 2, 0, 0, 0, 0, time.UTC)
+	metadata := "/catalog/" + FileCanaryPK + "/fileData.json"
+
+	t.Run("lasting outage is unreachable", func(t *testing.T) {
+		checks := runAt(context.Background(), flakyFetch(t, srv, metadata, -1), srv.URL, now)
+		if got := statusOf(checks, "file-asset"); got != StatusUnreachable {
+			t.Errorf("file-asset = %q, want unreachable; checks=%+v", got, checks)
+		}
+		if got := statusOf(checks, "seoul-file"); got != StatusOK {
+			t.Errorf("seoul-file = %q, want ok", got)
+		}
+	})
+	t.Run("brief outage is retried", func(t *testing.T) {
+		checks := runAt(context.Background(), flakyFetch(t, srv, metadata, 1), srv.URL, now)
+		if got := statusOf(checks, "file-asset"); got != StatusOK {
+			t.Errorf("file-asset = %q, want ok after a retry; checks=%+v", got, checks)
+		}
+	})
+}
+
 func TestRunDetectsPartialDescribeDrift(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")

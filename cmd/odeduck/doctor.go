@@ -22,6 +22,7 @@ data.go.kr 이 HTML 을 바꾸면 파서가 조용히 빈 결과를 내므로, d
 (검색·REST describe·ODCloud Swagger·FILE/서울 자산·LINK 인계·활용신청 현황)을
 실제로 호출해 데이터가 나오는지 확인합니다.
 drift 가 하나라도 있으면 종료코드 1 을 반환합니다(CI 용).
+접속이 안 돼 판정하지 못한 항목은 drift 가 아니라 unreachable 로 표시하며, 이때도 종료코드는 1 입니다.
 
 apply 점검은 활용신청 폼을 실제로 열어 필요한 입력요소가 남아 있는지 확인하되 **제출하지 않습니다.**
 이미 신청한 데이터셋은 폼이 열리지 않으므로, 신청하지 않은 pk 를 --apply-pk 로 지정하세요.
@@ -52,10 +53,15 @@ apply 점검은 활용신청 폼을 실제로 열어 필요한 입력요소가 �
 			if err := renderChecks(cmd, format, checks); err != nil {
 				return err
 			}
+			unreachable := false
 			for _, c := range checks {
 				if c.Status == doctor.StatusDrift {
 					return fmt.Errorf("drift 감지 — 파서 점검 필요")
 				}
+				unreachable = unreachable || c.Status == doctor.StatusUnreachable
+			}
+			if unreachable {
+				return fmt.Errorf("접속 실패 — 일부 항목을 점검하지 못했습니다. 형식 변경으로 확인된 항목은 없습니다")
 			}
 			return nil
 		},

@@ -144,7 +144,8 @@ URL·adapter 해석이 달라지면 doctor가 exit 1을 반환한다.
 odeduck doctor --adapters-only -f table
 ```
 
-매주 [LINK adapter drift workflow](../.github/workflows/adapter-drift.yml)가 같은 검사를 실행한다.
+매주 [Portal and LINK adapter drift workflow](../.github/workflows/adapter-drift.yml)가 이 검사와 포털 점검
+(`doctor --skip-apply`)을 함께 실행한다. 접속 실패는 drift가 아니라 `unreachable`로 표시한다.
 실패하면 canonical GitHub issue를 열거나 기존 이슈에 결과를 추가한다. URL fixture만 바뀌고 계약은
 동일하면 revision을 유지할 수 있지만 matcher·auth·scope·family·operation이 바뀌면 revision을
 올리고 공식 근거와 fixture를 함께 갱신한다.
