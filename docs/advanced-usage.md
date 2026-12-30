@@ -192,7 +192,7 @@ MCP의 `apply`는 확인 대화 없이 실제 활용신청을 만들 수 있다.
 
 ## Go 소스 설치와 카탈로그 동기화
 
-Go 1.26.6 이상:
+Go 1.26.12 이상:
 
 ```sh
 go install github.com/JungHoonGhae/odeduck/cmd/odeduck@latest
