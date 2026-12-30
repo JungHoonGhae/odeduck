@@ -486,11 +486,15 @@ func validateSemanticIndex(idx *SemanticIndex) error {
 }
 
 func LoadSemanticIndex(c *Catalog) (*SemanticIndex, error) {
-	idx, err := loadSemanticIndexFile()
+	path, err := semanticIndexPath()
 	if err != nil {
 		return nil, err
 	}
-	if idx.CatalogDigest != catalogDigest(c) {
+	idx, err := sharedIndex.get(path, loadSemanticIndexFile)
+	if err != nil {
+		return nil, err
+	}
+	if !indexMatchesCatalog(idx, c) {
 		return nil, ErrSemanticIndexStale
 	}
 	return idx, nil

@@ -29,6 +29,9 @@ type InspectionRequest struct {
 	Asset       string
 	FileHistory bool   // list advertised portal FILE editions without resolving assets
 	FileVersion string // exact ID from the bounded history, never a URL or guessed date
+	// Catalog pins the snapshot a longer workflow already searched. Nil uses the
+	// current shared one.
+	Catalog *catalog.Catalog
 }
 
 type InspectionResult struct {
@@ -61,9 +64,13 @@ func (i *UnifiedInspector) Inspect(ctx context.Context, request InspectionReques
 	if i == nil || i.fetch == nil || i.files == nil {
 		return nil, fmt.Errorf("dataset inspector가 초기화되지 않았습니다")
 	}
-	cat, err := catalog.Load()
-	if err != nil {
-		return nil, err
+	cat := request.Catalog
+	if cat == nil {
+		loaded, err := catalog.Load()
+		if err != nil {
+			return nil, err
+		}
+		cat = loaded
 	}
 	entry, ok := cat.Find(request.PK)
 	if !ok {

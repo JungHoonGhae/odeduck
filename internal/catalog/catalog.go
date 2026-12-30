@@ -325,11 +325,18 @@ func path() (string, error) {
 }
 
 // Load reads the synced catalogue. Returns ErrNotSynced when there is none.
+//
+// One process shares a single decoded copy until the file changes, so callers
+// must not modify the result.
 func Load() (*Catalog, error) {
 	p, err := path()
 	if err != nil {
 		return nil, err
 	}
+	return sharedCatalog.get(p, func() (*Catalog, error) { return readCatalog(p) })
+}
+
+func readCatalog(p string) (*Catalog, error) {
 	data, err := os.ReadFile(p)
 	if os.IsNotExist(err) {
 		return nil, ErrNotSynced

@@ -290,3 +290,47 @@ func TestLiveAdaptersSearchInspectDownloadAndJoinThreeCSVFixtures(t *testing.T) 
 		t.Fatal("CSV measure conversion lost")
 	}
 }
+
+type catalogRecordingCaller struct{ got *catalog.Catalog }
+
+func (c *catalogRecordingCaller) Call(_ context.Context, r apicall.DatasetCallRequest) (*apicall.CallResult, error) {
+	c.got = r.Catalog
+	return &apicall.CallResult{Status: 200, Body: []any{map[string]any{"code": "001"}}}, nil
+}
+
+func TestGoalKeepsOneCatalogEditionWhenTheFileIsReplaced(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("APPDATA", filepath.Join(home, "AppData"))
+	save := func(pk string) {
+		t.Helper()
+		if err := (&catalog.Catalog{SyncedAt: time.Now(), Type: "ALL", Entries: []catalog.Entry{{PK: pk, Title: "fixture", SvcType: "REST"}}}).Save(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save("123")
+	client := fetch.New(fetch.WithDelay(0), fetch.WithHTTPClient(&http.Client{Transport: goalRoundTripper(func(r *http.Request) (*http.Response, error) {
+		body := `<table><tr><th class="th">API 유형</th><td class="td">REST</td></tr></table><script>var swaggerJson = ` + "`" + `{"swagger":"2.0","host":"apis.data.go.kr","schemes":["https"],"paths":{"/fixture/list":{"get":{"summary":"조회"}}}}` + "`" + `;</script>`
+		return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+	})}))
+	caller := &catalogRecordingCaller{}
+	deps := LiveDependencies(client, "", caller, catalog.Searcher{}, Policy{})
+	if res, err := deps.Search(context.Background(), "fixture"); err != nil || len(res.Hits) != 1 {
+		t.Fatalf("search = %+v, %v", res, err)
+	}
+	save("456") // A sync while the goal is running.
+	i, err := deps.Inspect(context.Background(), "123")
+	if err != nil {
+		t.Fatalf("inspection read a different edition from the search: %v", err)
+	}
+	if _, err := deps.Sample(context.Background(), SampleRequest{PK: "123", Delivery: "api", Operation: "list"}, i); err != nil {
+		t.Fatal(err)
+	}
+	if caller.got == nil || caller.got.Entries[0].PK != "123" {
+		t.Fatalf("the call read another edition: %+v", caller.got)
+	}
+	if current, err := catalog.Load(); err != nil || current.Entries[0].PK != "456" {
+		t.Fatalf("new work must see the replaced file: %+v, %v", current, err)
+	}
+}
