@@ -18,6 +18,7 @@ var (
 	keyBeside    = regexp.MustCompile(`^[\s"'\\]+([A-Za-z0-9%._~+/=-]{8,})`)
 	keyValueRest = regexp.MustCompile(`^[^\s"'\\&]+`)
 	urlEscape    = regexp.MustCompile(`%[0-9A-Fa-f]{2}`)
+	urlHost      = regexp.MustCompile(`://(?:[^/?#@]*@)?([^/?#:&]*)`)
 	anyDigit     = regexp.MustCompile(`[0-9]`)
 )
 
@@ -128,10 +129,12 @@ func maskPlainKeys(text string, adapterIDs []string) (string, bool) {
 // keyBelongsTo decides whether a bare "key" at position is p's credential.
 func keyBelongsTo(p externalProvider, text string, position int, adapterIDs []string) bool {
 	before := text[strings.LastIndexAny(text[:position], " \t\r\n\"'<>(")+1 : position]
-	if at := strings.LastIndex(before, "://"); at >= 0 {
+	// A URL may carry another one, such as VWorld's domain parameter.
+	if hosts := urlHost.FindAllStringSubmatch(before, -1); hosts != nil {
 		scope, err := url.Parse(p.auth.CredentialScope)
-		host, _, _ := strings.Cut(before[at+3:], "/")
-		return err == nil && scope.Host != "" && strings.EqualFold(host, scope.Host)
+		return err == nil && scope.Host != "" && slices.ContainsFunc(hosts, func(host []string) bool {
+			return strings.EqualFold(strings.TrimSuffix(host[1], "."), scope.Hostname())
+		})
 	}
 	return slices.Contains(adapterIDs, p.ID) || strings.Contains(strings.ToLower(text), strings.ToLower(p.ID))
 }

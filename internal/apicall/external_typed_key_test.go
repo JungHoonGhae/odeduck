@@ -155,7 +155,8 @@ func TestHoldsExternalKeyFollowsTheRegistry(t *testing.T) {
 	for _, text := range []string{
 		"crtfc_key=" + typedKey, "CRTFC-KEY : " + typedKey, `{\"keyId\":\"` + typedKey + `\"}`, "AuthKey " + typedKey,
 		"https://opendart.fss.or.kr/api/list.json?a=1&crtfc_key=" + typedKey, url.QueryEscape(url.QueryEscape("keyId=" + typedKey)),
-		"https://api.vworld.kr/req/address?key=" + typedKey, "VWorld 호출은 key=" + typedKey,
+		"https://api.vworld.kr/req/address?key=" + typedKey, "https://API.vworld.kr.:443/req/address?domain=http://site.example/map&key=" + typedKey, "https://api.vworld.kr?key=" + typedKey,
+		"VWorld 호출은 key=" + typedKey,
 	} {
 		if !apicall.HoldsExternalKey(text) {
 			t.Errorf("놓침: %s", text)
