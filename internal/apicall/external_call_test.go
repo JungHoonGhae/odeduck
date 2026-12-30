@@ -437,7 +437,7 @@ func TestVWorldNumericBoundaries(t *testing.T) {
 				params[name] = value
 			}
 			params[tt.param] = tt.value
-			_, err := buildVWorldRequest(context.Background(), contract, tt.operation, params, ExternalCredential{Key: "VWORLD-SECRET-123"})
+			_, err := vWorldRequest(externalCall{contract: contract, operation: tt.operation, params: params})
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("error = %v, wantErr=%v", err, tt.wantErr)
 			}
