@@ -1,6 +1,8 @@
 package apicall
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"errors"
 	"fmt"
@@ -137,9 +139,6 @@ func TestProviderModuleCannotFollowRedirectsOrReadOversizedAnswers(t *testing.T)
 			t.Errorf("%s oversize: %v", name, err)
 		}
 	}
-	if _, err := io.Copy(io.Discard, &expandedAnswer{ReadCloser: io.NopCloser(strings.NewReader("123456")), left: 5}); err == nil {
-		t.Error("압축을 푼 크기 제한이 없습니다")
-	}
 }
 
 type zeros struct{}
@@ -156,8 +155,8 @@ func TestProviderModuleCannotSurfaceTheKey(t *testing.T) {
 			r.Body = struct{ A map[string]string }{map[string]string{hostileKey: "x"}}
 			return nil
 		},
-		"links": func(r *CallResult) error {
-			r.SourceLinks = map[string]string{"1": "https://x.example/" + hostileKey}
+		"typed map": func(r *CallResult) error {
+			r.Body = map[string]string{"1": "https://x.example/" + hostileKey}
 			return nil
 		},
 		"content type": func(r *CallResult) error { r.ContentType = hostileKey; return nil },
@@ -172,12 +171,46 @@ func TestProviderModuleCannotSurfaceTheKey(t *testing.T) {
 	}
 }
 
+// 압축된 원문에는 인증키가 글자로 보이지 않으므로, 모듈이 풀어낸 결과와 오류를 다시 본다.
+func TestProviderModuleCannotSurfaceTheKeyFromACompressedAnswer(t *testing.T) {
+	for _, asError := range []bool{false, true} {
+		var archive bytes.Buffer
+		writer := gzip.NewWriter(&archive)
+		fmt.Fprint(writer, "가짜 목록 "+hostileKey)
+		if err := writer.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if bytes.Contains(archive.Bytes(), []byte(hostileKey)) {
+			t.Fatal("압축된 답에 인증키가 그대로 있어 이 테스트가 아무것도 확인하지 못합니다")
+		}
+		read := false
+		result, err := callHostile(t, func(p *externalProvider) {
+			p.readAnswer = func(_ externalCall, r *CallResult) error {
+				reader, err := gzip.NewReader(bytes.NewReader(r.rawBody))
+				if err != nil {
+					return err
+				}
+				plain, err := io.ReadAll(reader)
+				read = err == nil
+				if r.Body = string(plain); asError {
+					r.Body = nil
+					return errors.New(string(plain))
+				}
+				return err
+			}
+		}, respondWith(200, http.Header{"Content-Type": {"application/gzip"}}, &archive))
+		if !read || result != nil || !errors.Is(err, errCredentialResponse) || strings.Contains(err.Error(), hostileKey) {
+			t.Errorf("asError=%v read=%v result=%v err=%v", asError, read, result, err)
+		}
+	}
+}
+
 // 모듈 파일은 스스로 통신하거나 공통 호출기를 만질 수 있는 도구를 가져오지 못한다.
 func TestProviderModuleFilesHaveNoWayAroundTheCaller(t *testing.T) {
 	allowed := []string{"bytes", "encoding/json", "encoding/xml", "errors", "fmt", "io", "net/url", "regexp", "slices", "sort", "strconv", "strings", "github.com/PuerkitoBio/goquery"}
 	forbidden := []string{
 		"ExternalCaller", "NewExternalCaller", "newExternalCaller", "newExternalRequest", "externalProviders", "ExternalCredential",
-		"Call", "CallWaiting", "callTrusted", "callRESTDataset", "echoesCredential", "errCredentialResponse", "maxExpandedAnswer", "schemaCacheTTL",
+		"Call", "CallWaiting", "callTrusted", "callRESTDataset", "echoesCredential", "errCredentialResponse", "schemaCacheTTL",
 		"NewDatasetCaller", "NewDocument", "NewDocumentFromResponse", "init",
 	}
 	files, err := filepath.Glob("external_adapter_*.go")

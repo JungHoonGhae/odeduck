@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"net/url"
 	"slices"
 	"sort"
@@ -120,9 +119,7 @@ type Acquired struct {
 	Archive        *dataset.ArchiveProvenance
 	CSV            *dataset.CSVProvenance
 	Document       *dataset.DocumentProvenance
-	SourceURL      string            // official dataset page this response came from
-	SourceLinks    map[string]string // record identifier in Rows to its official original
-	NoData         bool              // the provider answered that no record matches; Rows is empty
+	SourceURL      string // official dataset page this response came from
 }
 type Decision struct {
 	Topic         string           `json:"topic,omitempty"`       // read_guide only; local instruction reference
@@ -162,7 +159,6 @@ type Observation struct {
 	RowsSHA256     string                      `json:"rowsSha256"`
 	ObservedAt     string                      `json:"observedAt"`
 	SourceURL      string                      `json:"sourceUrl,omitempty"`
-	SourceLinks    map[string]string           `json:"sourceLinks,omitempty"` // record identifier to its official original
 	Columns        []string                    `json:"columns"`
 	ColumnTypes    map[string][]string         `json:"columnTypes"`
 	ColumnProfiles map[string]ColumnProfile    `json:"columnProfiles"`
@@ -216,11 +212,10 @@ type SampleAttempt struct {
 	StartedAt     string        `json:"startedAt"`
 	Request       SampleRequest `json:"request"`
 	RequestSHA256 string        `json:"requestSha256"`
-	Status        string        `json:"status"` // failed | acquired | no_data (provider answered: no matching record)
+	Status        string        `json:"status"` // failed | acquired
 	FailureKind   FailureKind   `json:"failureKind,omitempty"`
 	RetryOf       int           `json:"retryOf,omitempty"`
 	ObservationID string        `json:"observationId,omitempty"`
-	SourceURL     string        `json:"sourceUrl,omitempty"` // no_data only; otherwise on the observation
 }
 type View struct {
 	ModelUsage      modelusage.Summary  `json:"modelUsage"`
@@ -763,12 +758,6 @@ func (e *Engine) act(ctx context.Context, d Decision) error {
 			e.state.SampleAttempts[attemptIndex].FailureKind = acquisitionFailureKind(err)
 			return err
 		}
-		if acq.NoData {
-			// An answered lookup without a match is neither a failure nor an observation.
-			attempt := &e.state.SampleAttempts[attemptIndex]
-			attempt.Status, attempt.FailureKind, attempt.SourceURL = "no_data", "", acq.SourceURL
-			return nil
-		}
 		if len(acq.Rows) == 0 || len(acq.Rows) > 1000 {
 			return fmt.Errorf("sample must contain 1–1000 rows")
 		}
@@ -833,7 +822,7 @@ func (e *Engine) act(ctx context.Context, d Decision) error {
 		if declared, ok := n.Inspection.Declarations[s.Delivery]; ok && s.Reduce == nil && s.Compare == nil && s.Document == nil {
 			declaration = &declared
 		}
-		e.state.Observations = append(e.state.Observations, Observation{Comparison: acq.Comparison, Reduction: acq.Reduction, Spatial: acq.Spatial, ID: id, PK: s.PK, Delivery: acq.Delivery, Operation: acq.Operation, Asset: s.Asset, RowPath: s.RowPath, RequestSHA256: digest(s), ContentSHA256: acq.ContentSHA256, ContractSHA256: acq.ContractSHA256, RowsSHA256: digest(rows), ObservedAt: time.Now().UTC().Format(time.RFC3339Nano), SourceURL: acq.SourceURL, SourceLinks: maps.Clone(acq.SourceLinks), Columns: names, ColumnTypes: columnTypes, ColumnProfiles: profileColumns(rows, names), RowCount: len(rows), Warnings: acq.Warnings, Selection: acq.Selection, Table: cloneTableProvenance(acq.Table), Archive: cloneArchiveProvenance(acq.Archive), CSV: cloneCSVProvenance(acq.CSV), Document: cloneDocumentProvenance(acq.Document), Declaration: declaration})
+		e.state.Observations = append(e.state.Observations, Observation{Comparison: acq.Comparison, Reduction: acq.Reduction, Spatial: acq.Spatial, ID: id, PK: s.PK, Delivery: acq.Delivery, Operation: acq.Operation, Asset: s.Asset, RowPath: s.RowPath, RequestSHA256: digest(s), ContentSHA256: acq.ContentSHA256, ContractSHA256: acq.ContractSHA256, RowsSHA256: digest(rows), ObservedAt: time.Now().UTC().Format(time.RFC3339Nano), SourceURL: acq.SourceURL, Columns: names, ColumnTypes: columnTypes, ColumnProfiles: profileColumns(rows, names), RowCount: len(rows), Warnings: acq.Warnings, Selection: acq.Selection, Table: cloneTableProvenance(acq.Table), Archive: cloneArchiveProvenance(acq.Archive), CSV: cloneCSVProvenance(acq.CSV), Document: cloneDocumentProvenance(acq.Document), Declaration: declaration})
 		e.state.SampleAttempts[attemptIndex].Status = "acquired"
 		e.state.SampleAttempts[attemptIndex].FailureKind = ""
 		e.state.SampleAttempts[attemptIndex].ObservationID = id

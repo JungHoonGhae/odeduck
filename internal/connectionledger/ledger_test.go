@@ -180,9 +180,8 @@ func TestAssessmentValidationRejectsUnsafeOrUnprovenEvidence(t *testing.T) {
 		{"empty expected keys", func(a *Assessment) { a.ExpectedKeys = nil }, "expectedKeys"},
 		{"missing incremental value", func(a *Assessment) { a.IncrementalValue = " " }, "incrementalValue"},
 		{"credential in reason", func(a *Assessment) { a.Reason = "authorization: very-secret-value" }, "credential"},
-		{"OpenDART key in reason", func(a *Assessment) { a.Reason = "crtfc_key=abcdefghijklmnop" }, "credential"},
-		{"OpenDART key in copied URL", func(a *Assessment) {
-			a.Reason = "https://opendart.fss.or.kr/api/list.json?CRTFC-KEY%3Dabcdefghijklmnop"
+		{"FoodSafetyKorea key in copied URL", func(a *Assessment) {
+			a.Reason = "https://openapi.foodsafetykorea.go.kr/api/list?KEY-ID%3Dabcdefghijklmnop"
 		}, "credential"},
 		{"SafetyKorea key in reason", func(a *Assessment) { a.Reason = "AuthKey: FAKE1234-TYPED-KEY" }, "provider-key set"},
 		{"FoodSafetyKorea key in transform", func(a *Assessment) { a.Transform = "keyId=FAKE1234-TYPED-KEY" }, "provider-key set"},

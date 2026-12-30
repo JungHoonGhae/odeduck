@@ -42,6 +42,6 @@ func Test{{ProviderType}}AdapterRejectsLookalikes(t *testing.T) {
 // answers that prove:
 //   - every advertised operation builds the exact official address, headers and query;
 //   - unknown operations, parameters, enums and missing required values fail;
-//   - each provider error code surfaces and "no record" is not reported as a failure.
+//   - each provider error code surfaces.
 // HTTPS, scope, redirect, size and key-exposure rules belong to the shared caller
 // and are already proven for every module by external_provider_safety_test.go.

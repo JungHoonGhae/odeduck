@@ -30,7 +30,7 @@ type externalProvider struct {
 }
 
 // externalProviders is the only place an institution is registered.
-var externalProviders = []externalProvider{safetyKorea, vWorld, foodSafetyKorea, seoulOpenData, openDART}
+var externalProviders = []externalProvider{safetyKorea, vWorld, foodSafetyKorea, seoulOpenData}
 
 // ExternalProviderAdapterInfo is the public maintenance inventory for one
 // registered adapter. Doctor resolves every canary through data.go.kr and

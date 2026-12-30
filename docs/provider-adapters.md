@@ -40,9 +40,8 @@ provider 성공/오류 코드다. FoodSafetyKorea처럼 서비스마다 filter�
 | `vworld` | 3 | 고정 data-code 2D, address, search, WMS/WFS typed family | `key`와 선택 `domain` query | 5 |
 | `foodsafetykorea` | 2 | `svc_no`별 list + 공식 요청인자 표의 동적 filter | `keyId` path | 1 |
 | `seoul-open-data` | 2 | 일반·실시간 지하철 계약 분류; 호출은 HTTPS 부재로 차단 | 서로 다른 `KEY` path scope | 4 |
-| `opendart` | 1 | 회사 찾기(고유번호 ZIP을 받아 로컬에서 이름 대조), 기업개황, 공시목록 | `crtfc_key` query | 3 |
 
-SafetyKorea, FoodSafetyKorea, OpenDART와 VWorld의 위 family는
+SafetyKorea, FoodSafetyKorea와 VWorld의 위 family는
 `invocationState=implemented`다. 서울은 `blocked_insecure_transport`이고, VWorld의 일반 catalog
 page와 등록하지 않은 provider는 `not_implemented` 또는 `inspection_required`로 멈춘다.
 
@@ -73,7 +72,7 @@ ID·revision·표시 이름과 `auth`는 registry가 contract에 붙인다. 그�
 dispatch하므로 CLI와 MCP가 같은 경계를 사용한다. 아래 규칙은 호출기에만 있다.
 
 - 인증키는 `auth`가 정한 자리에만, HTTPS scope 아래로만 보낸다. scope를 벗어나는 path는 보내기 전에 거부한다.
-- redirect는 따라가지 않는다. 답과 문서는 32 MiB, 압축을 푼 답은 256 MiB까지만 읽는다.
+- redirect는 따라가지 않는다. 답과 문서는 32 MiB까지만 읽는다.
 - 원문·구조화 값·content type·모듈이 풀어낸 결과·오류에 인증키가 있으면 전체를 거부한다.
 - 등록된 인증키 이름에 값이 붙어 있으면 query·path·header 구분 없이 `goal`과 연결 근거 장부에서 거부하고,
   호출 오류 문구에서는 값만 가린다. 이름은 `auth`에서 읽는다. 이름이 그냥 `key`인 값은 평범한 URL에도 있으므로
@@ -105,7 +104,7 @@ DACL) exact credential scope에서만 읽는다. `logout`은 현재·호환 conf
 2. template을 `internal/apicall/external_adapter_<기관>.go`로 복사해 채운다. host suffix나 넓은 path prefix가
    아니라 확인한 exact shape만 허용한다. 호출을 아직 확인하지 않았으면 `request`와 `readAnswer`를 비우고
    `InvocationNotImplemented`로 먼저 등록한다. 공개 `contract.operations`와 요청 검사는 하나의
-   `[]externalOperation`에서 parameter·required·enum·path를 함께 읽는다. SafetyKorea와 OpenDART가 참조 구현이다.
+   `[]externalOperation`에서 parameter·required·enum·path를 함께 읽는다. SafetyKorea가 참조 구현이다.
 3. [`externalProviders`](../internal/apicall/external_adapter.go) 끝에 그 값을 한 번 더한다. 공통 코드에서 고칠
    곳은 여기뿐이다. `provider-key`의 기관 목록, 키 scope, doctor 점검, 직접 넣은 인증키 거부가 이 등록을 따른다.
 4. 정상 URL과 same-host wrong path, apex/subdomain spoof, userinfo, fragment, non-default port,

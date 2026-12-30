@@ -89,8 +89,7 @@ func {{providerVar}}Request(call externalCall) (*externalRequest, error) {
 	return &externalRequest{path: spec.path, query: query, accept: "application/json"}, nil
 }
 
-// Return an error unless the provider reported success. Set result.NoData only
-// when the provider itself says that no record matched.
+// Return an error unless the provider reported success.
 func {{providerVar}}Answer(_ externalCall, result *CallResult) error {
 	root, _ := result.Body.(map[string]any)
 	if code := fmt.Sprint(root["{{codeField}}"]); code != "{{successCode}}" {

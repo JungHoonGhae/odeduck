@@ -222,9 +222,6 @@ func LiveDependencies(client *fetch.Client, base string, caller Caller, searcher
 			if result == nil || result.Status < 200 || result.Status >= 300 {
 				return Acquired{}, classifyLiveAcquisitionError(fmt.Errorf("API sample requires a successful response"), result)
 			}
-			if result.NoData {
-				return Acquired{NoData: true, SourceURL: result.SourceURL}, nil
-			}
 			b, err := json.Marshal(result.Body)
 			if err != nil || len(b) > 2<<20 {
 				return Acquired{}, fmt.Errorf("API response exceeds 2 MiB sampling limit; narrow provider request")
@@ -233,7 +230,7 @@ func LiveDependencies(client *fetch.Client, base string, caller Caller, searcher
 			if err != nil {
 				return Acquired{}, err
 			}
-			return Acquired{Rows: rows, Delivery: result.Delivery, Operation: result.Operation, ContentSHA256: digest(result.Body), ContractSHA256: digest(res.API), SourceURL: result.SourceURL, SourceLinks: result.SourceLinks, Warnings: []string{"Only the requested API response is observed; pagination and population coverage are not inferred. API content hash covers decoded canonical JSON, not transport bytes."}}, nil
+			return Acquired{Rows: rows, Delivery: result.Delivery, Operation: result.Operation, ContentSHA256: digest(result.Body), ContractSHA256: digest(res.API), SourceURL: result.SourceURL, Warnings: []string{"Only the requested API response is observed; pagination and population coverage are not inferred. API content hash covers decoded canonical JSON, not transport bytes."}}, nil
 		},
 	}
 }

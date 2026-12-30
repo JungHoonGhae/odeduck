@@ -1,8 +1,6 @@
 package apicall
 
 import (
-	"archive/zip"
-	"bytes"
 	"context"
 	"encoding/base64"
 	"errors"
@@ -29,8 +27,6 @@ var (
 const (
 	schemaCacheTTL   = 5 * time.Minute
 	schemaCacheLimit = 128
-	// maxExpandedAnswer bounds what a compressed answer may grow into.
-	maxExpandedAnswer = 256 << 20
 )
 
 // ExternalCredential is supplied by the local provider credential store. It is
@@ -145,7 +141,7 @@ func (c *ExternalCaller) Call(ctx context.Context, contract *ExternalContract, o
 	}
 	// Reading can surface text that do could not inspect, such as the contents of
 	// a compressed file. Apply the same withhold-everything rule to it.
-	if echoesCredential([]any{result.Body, result.ContentType, result.SourceLinks, fmt.Sprint(err)}, key) {
+	if echoesCredential([]any{result.Body, result.ContentType, fmt.Sprint(err)}, key) {
 		return nil, errCredentialResponse
 	}
 	return result, err
@@ -280,33 +276,6 @@ func (c *ExternalCaller) do(req *http.Request, secret string) (*CallResult, erro
 		return result, fmt.Errorf("%w: external provider status %d", ErrHTTPStatus, resp.StatusCode)
 	}
 	return result, nil
-}
-
-// expandAnswer opens the single XML file inside a compressed answer. The reader
-// fails once the expanded size passes the shared bound.
-func expandAnswer(archive []byte) (io.ReadCloser, error) {
-	reader, err := zip.NewReader(bytes.NewReader(archive), int64(len(archive)))
-	if err != nil {
-		return nil, err
-	}
-	if len(reader.File) != 1 {
-		return nil, fmt.Errorf("XML 파일이 하나가 아닙니다 (%d개)", len(reader.File))
-	}
-	file, err := reader.File[0].Open()
-	return &expandedAnswer{ReadCloser: file, left: maxExpandedAnswer}, err
-}
-
-type expandedAnswer struct {
-	io.ReadCloser
-	left int64
-}
-
-func (r *expandedAnswer) Read(p []byte) (int, error) {
-	n, err := r.ReadCloser.Read(p)
-	if r.left -= int64(n); r.left < 0 {
-		return 0, fmt.Errorf("압축을 푼 크기가 제한을 넘었습니다")
-	}
-	return n, err
 }
 
 func validateBoundedNonNegative(params map[string]string, name string) error {

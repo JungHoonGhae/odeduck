@@ -128,7 +128,7 @@ func TestCredentialStoreRejectsUnknownProviderAndWeakInput(t *testing.T) {
 }
 
 func TestProviderDefinitionsExposeExactInvocationSupport(t *testing.T) {
-	if got := strings.Join(ProviderIDs(), ","); !strings.HasPrefix(got, "safetykorea,foodsafetykorea,vworld,opendart") {
+	if got := strings.Join(ProviderIDs(), ","); got != "safetykorea,foodsafetykorea,vworld" {
 		t.Fatalf("provider IDs = %q", got)
 	}
 	if !Supports("vworld", "https://api.vworld.kr/req/") {

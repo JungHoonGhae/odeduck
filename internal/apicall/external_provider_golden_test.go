@@ -1,7 +1,6 @@
 package apicall_test
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -29,14 +28,13 @@ const (
 	safetyLink = "https://www.safetykorea.kr/release/openapi"
 	foodLink   = "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040"
 	vworldLink = "https://www.vworld.kr/dev/"
-	dartLink   = "http://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001"
 	seoulLink  = "https://data.seoul.go.kr/dataList/OA-15799/A/1/datasetView.do"
 )
 
 // 모두 합성 값이다. +와 /는 헤더·쿼리에 놓일 때의 이스케이프까지 확인하려고 넣었다.
 var fixtureKeys = map[string]string{
 	"safetykorea": "SAFETY-FIXTURE+KEY/1", "foodsafetykorea": "FOOD_FIXTURE-1",
-	"vworld": "VWORLD-FIXTURE+KEY/1", "opendart": dartKey,
+	"vworld": "VWORLD-FIXTURE+KEY/1",
 }
 
 type fixtureCredentials struct{ key, domain string }
@@ -167,23 +165,6 @@ func traceProviderCall(t *testing.T, tc providerCall) providerTrace {
 	return trace
 }
 
-func zipFixture(t *testing.T, files ...string) string {
-	t.Helper()
-	var out bytes.Buffer
-	archive := zip.NewWriter(&out)
-	for i, content := range files {
-		file, err := archive.Create(fmt.Sprintf("%d.xml", i))
-		if err != nil {
-			t.Fatal(err)
-		}
-		fmt.Fprint(file, content)
-	}
-	if err := archive.Close(); err != nil {
-		t.Fatal(err)
-	}
-	return out.String()
-}
-
 func providerCalls(t *testing.T) []providerCall {
 	type p = map[string]string
 	food := func(extra p) p {
@@ -200,19 +181,11 @@ func providerCalls(t *testing.T) []providerCall {
 		}
 		return params
 	}
-	list := func(extra p) p {
-		params := p{"corp_code": "00000001", "bgn_de": "20260101", "end_de": "20261230"}
-		for name, value := range extra {
-			params[name] = value
-		}
-		return params
-	}
 	const (
 		vData, vAddress = vworldLink + "v4dv_2ddataguide2_s002.do?svcIde=adsigg", vworldLink + "v4dv_geocoderguide2_s001.do"
 		vSearch, vOGC   = vworldLink + "v4dv_search2_s001.do", vworldLink + "v4dv_wmsguide2_s001.do"
 		vOK             = `{"response":{"status":"OK","result":{"n":1}}}`
 		foodOK          = `{"I-0040":{"total_count":"1","RESULT":{"CODE":"INFO-000","MSG":"정상"}}}`
-		companies       = `<result><list><corp_code> 00000001 </corp_code><corp_name>(주)가상 전자</corp_name><stock_code> </stock_code><modify_date>20260101</modify_date></list><list><corp_code>00000002</corp_code><corp_name>가상전자부품</corp_name></list></result>`
 	)
 	address := p{"type": "road", "address": "판교로 242+1&x"}
 	getMap := p{"layers": "lt_c_adsigg", "bbox": "37,127,38,128", "width": "256", "height": "256"}
@@ -302,28 +275,6 @@ func providerCalls(t *testing.T) []providerCall {
 		{name: "vworld/not implemented", link: vworldLink + "v4dv_wmtsguide_s001.do"},
 		{name: "vworld/unreviewed data", link: vworldLink + "v4dv_2ddataguide2_s002.do?svcIde=unreviewed"},
 
-		{name: "dart/findCompany", link: dartLink, op: "findCompany", params: p{"corp_name": "주식회사 가상전자"}, contentType: "application/x-msdownload", body: zipFixture(t, companies)},
-		{name: "dart/findCompany none", link: dartLink, op: "findCompany", params: p{"corp_name": "없는회사"}, contentType: "application/x-msdownload", body: zipFixture(t, companies)},
-		{name: "dart/findCompany two files", link: dartLink, op: "findCompany", params: p{"corp_name": "가상"}, contentType: "application/x-msdownload", body: zipFixture(t, companies, companies)},
-		{name: "dart/findCompany empty", link: dartLink, op: "findCompany", params: p{"corp_name": "가상"}, contentType: "application/x-msdownload", body: zipFixture(t, "<result/>")},
-		{name: "dart/findCompany broken", link: dartLink, op: "findCompany", params: p{"corp_name": "가상"}, contentType: "application/x-msdownload", body: "PK\x03\x04broken"},
-		{name: "dart/findCompany key in archive", link: dartLink, op: "findCompany", params: p{"corp_name": "가상"}, contentType: "application/x-msdownload", body: zipFixture(t, strings.ReplaceAll(companies, "부품", dartKey))},
-		{name: "dart/findCompany status error", link: dartLink, op: "findCompany", params: p{"corp_name": "가상"}, contentType: "application/xml", body: `<result><status>010</status><message>등록되지 않은 키</message></result>`},
-		{name: "dart/findCompany status ok", link: dartLink, op: "findCompany", params: p{"corp_name": "가상"}, body: `{"status":"000","message":"정상"}`},
-		{name: "dart/company", link: dartLink, op: "company", params: p{"corp_code": "00000001"}, body: `{"status":"000","corp_name":"가상"}`},
-		{name: "dart/list", link: dartLink, op: "list", params: list(p{"page_no": "2", "page_count": "100", "last_reprt_at": "Y", "pblntf_ty": "A"}), body: `{"status":"000","list":[{"rcept_no":"20260401000002"},{"rcept_no":"bad"}]}`},
-		{name: "dart/list no data", link: dartLink, op: "list", params: list(nil), body: `{"status":"013","message":"없음"}`},
-		{name: "dart/list limited", link: dartLink, op: "list", params: list(nil), body: `{"status":"020","message":"초과"}`},
-		{name: "dart/list missing", link: dartLink, op: "list", params: list(nil), body: `{"status":"000"}`},
-		{name: "dart/no status", link: dartLink, op: "list", params: list(nil), body: `{}`},
-		{name: "dart/key shape", link: dartLink, op: "list", params: list(nil), key: "DART-FIXTURE"},
-		{name: "dart/required", link: dartLink, op: "company"},
-		{name: "dart/injected key", link: dartLink, op: "list", params: list(p{"crtfc_key": "x"})},
-		{name: "dart/pattern", link: dartLink, op: "company", params: p{"corp_code": "1"}},
-		{name: "dart/page_no", link: dartLink, op: "list", params: list(p{"page_no": "0"})},
-		{name: "dart/page_count", link: dartLink, op: "list", params: list(p{"page_count": "101"})},
-		{name: "dart/form only", link: dartLink, op: "findCompany", params: p{"corp_name": "(주)"}},
-
 		{name: "seoul/blocked", link: seoulLink, params: p{"x": "y"}},
 	}
 	// 공통 안전 규칙은 모든 기관에서 같은 답을 내야 한다.
@@ -331,9 +282,8 @@ func providerCalls(t *testing.T) []providerCall {
 		{name: "safety", link: safetyLink, op: "certificationDetail", params: p{"certNum": "1"}},
 		{name: "food", link: foodLink, params: food(nil)},
 		{name: "vworld", link: vAddress, params: address},
-		{name: "dart", link: dartLink, op: "company", params: p{"corp_code": "00000001"}},
 	} {
-		key := fixtureKeys[map[string]string{"safety": "safetykorea", "food": "foodsafetykorea", "vworld": "vworld", "dart": "opendart"}[base.name]]
+		key := fixtureKeys[map[string]string{"safety": "safetykorea", "food": "foodsafetykorea", "vworld": "vworld"}[base.name]]
 		for _, variant := range []struct {
 			name string
 			edit func(*providerCall)
@@ -359,18 +309,16 @@ func providerCalls(t *testing.T) []providerCall {
 }
 
 var providerLinks = []string{
-	safetyLink, foodLink, dartLink, seoulLink,
+	safetyLink, foodLink, seoulLink,
 	"http://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=656&show_cnt=10&start_idx=1&svc_no=I-0040&svc_type_cd=API_TYPE06",
 	"http://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=cadastral",
 	vworldLink + "v4dv_2ddataguide2_s002.do?svcIde=unreviewed",
 	vworldLink + "v4dv_geocoderguide2_s001.do", vworldLink + "v4dv_search2_s001.do", vworldLink + "v4dv_wmsguide2_s001.do", vworldLink + "v4dv_opnws3dmap3guide_s001.do",
 	"https://www.vworld.kr/dtna/dtna_apiSvcList_s001.do?searchKeyword=x", "https://www.vworld.kr/dtna/dtna_apiSvcFc_s001.do?apiNum=128",
 	"http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12033&srvType=S&serviceKind=1&currentPageNo=1",
-	"https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018",
 	// 닮은 주소는 계약을 얻지 못한다.
 	"http://www.safetykorea.kr/release/openapi", "https://www.vworld.kr/dev/unverified.do",
 	"https://foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=C005", "https://data.seoul.go.kr/dataList/OA-99999/A/1/datasetView.do",
-	"https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS002&apiId=2019001",
 }
 
 func TestExternalProviderBehaviorMatchesGolden(t *testing.T) {
