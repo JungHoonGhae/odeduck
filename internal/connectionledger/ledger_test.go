@@ -168,6 +168,9 @@ func TestAssessmentValidationRejectsUnsafeOrUnprovenEvidence(t *testing.T) {
 		{"missing incremental value", func(a *Assessment) { a.IncrementalValue = " " }, "incrementalValue"},
 		{"credential in reason", func(a *Assessment) { a.Reason = "authorization: very-secret-value" }, "credential"},
 		{"OpenDART key in reason", func(a *Assessment) { a.Reason = "crtfc_key=abcdefghijklmnop" }, "credential"},
+		{"OpenDART key in copied URL", func(a *Assessment) {
+			a.Reason = "https://opendart.fss.or.kr/api/list.json?CRTFC-KEY%3Dabcdefghijklmnop"
+		}, "credential"},
 		{"Korean credential marker", func(a *Assessment) { a.Reason = "인증키 abcdefghijklmnop" }, "credential"},
 		{"credential in expected keys", func(a *Assessment) {
 			a.Status, a.MatchMethod, a.Sample = StatusBlocked, "unresolved", nil

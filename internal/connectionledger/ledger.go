@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JungHoonGhae/odeduck/internal/apicall"
 	"github.com/JungHoonGhae/odeduck/internal/portal"
 )
 
@@ -36,7 +37,19 @@ const (
 )
 
 var relationPattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]{2,63}$`)
-var credentialMaterialPattern = regexp.MustCompile(`(?i)(service[_-]?key|crtfc[_-]?key|api[_-]?key|access[_-]?token|authorization|secret|bearer|인증키|일반인증키|인코딩키|디코딩키)\s*[:=]?\s*[a-z0-9%._~+/=-]{12,}`)
+
+var credentialMaterialPattern = regexp.MustCompile(`(?i)(service[_-]?key|` + providerKeyNames() + `api[_-]?key|access[_-]?token|authorization|secret|bearer|인증키|일반인증키|인코딩키|디코딩키)\s*[:=]?\s*[a-z0-9%._~+/=-]{12,}`)
+
+// providerKeyNames follows the registered institutions. A bare "key" is left
+// out because it is an ordinary word in a reason.
+func providerKeyNames() (names string) {
+	for _, name := range apicall.ExternalKeyParameters() {
+		if name != "key" {
+			names += strings.ReplaceAll(regexp.QuoteMeta(name), "_", "[_-]?") + "|"
+		}
+	}
+	return names
+}
 
 type FieldEvidence struct {
 	Key            string `json:"key" jsonschema:"expectedKeys member represented by this field"`

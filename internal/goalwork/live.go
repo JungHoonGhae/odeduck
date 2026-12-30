@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"slices"
 	"strings"
 	"sync"
 
@@ -392,9 +393,15 @@ func selectedFileVersion(version string, c *dataset.Contract) bool {
 }
 
 func sensitiveParameter(name string) bool {
-	name = strings.ToLower(strings.NewReplacer("_", "", "-", "", " ", "").Replace(name))
+	normalize := func(s string) string {
+		return strings.ToLower(strings.NewReplacer("_", "", "-", "", " ", "").Replace(s))
+	}
+	name = normalize(name)
+	if slices.ContainsFunc(apicall.ExternalKeyParameters(), func(key string) bool { return normalize(key) == name }) {
+		return true
+	}
 	switch name {
-	case "key", "servicekey", "apikey", "authkey", "accesskey", "certkey", "crtfckey", "token", "accesstoken", "refreshtoken", "password", "secret", "clientsecret", "authorization", "cookie":
+	case "key", "servicekey", "apikey", "authkey", "accesskey", "certkey", "token", "accesstoken", "refreshtoken", "password", "secret", "clientsecret", "authorization", "cookie":
 		return true
 	}
 	return false
