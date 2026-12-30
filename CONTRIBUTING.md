@@ -12,7 +12,7 @@ provider adapters. A contribution is most useful when another person can verify 
 
 ## Development
 
-odeduck uses Go 1.26.6 or newer.
+odeduck uses Go 1.26.12 or newer.
 
 ```sh
 go mod tidy -diff
