@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JungHoonGhae/odeduck/internal/catalog"
 	"github.com/JungHoonGhae/odeduck/internal/fetch"
 	"github.com/JungHoonGhae/odeduck/internal/portal"
 )
@@ -26,6 +27,7 @@ type DatasetCallRequest struct {
 	Params    map[string]string
 	Wait      time.Duration
 	OnWait    func(elapsed, remaining time.Duration)
+	Catalog   *catalog.Catalog // snapshot pinned by a longer workflow; nil uses the current shared one
 }
 
 // DatasetCaller is the single invocation interface used by CLI and MCP. It
@@ -67,7 +69,7 @@ func (c *DatasetCaller) Call(ctx context.Context, request DatasetCallRequest) (*
 	if request.PK == "" {
 		return nil, fmt.Errorf("publicDataPk가 필요합니다")
 	}
-	spec, err := DescribeCatalogued(ctx, c.fetch, c.baseURL, request.PK)
+	spec, err := describeCatalogued(ctx, c.fetch, c.baseURL, request.PK, request.Catalog)
 	if err != nil {
 		return nil, err
 	}

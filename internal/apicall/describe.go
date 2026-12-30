@@ -465,9 +465,16 @@ func Describe(ctx context.Context, f *fetch.Client, baseURL, pk string) (*APISpe
 // bulk API omits (notably required/sample parameter details and guide assets).
 // A legacy/web snapshot simply follows the existing page contract.
 func DescribeCatalogued(ctx context.Context, f *fetch.Client, baseURL, pk string) (*APISpec, error) {
-	cat, err := catalog.Load()
-	if err != nil {
-		return Describe(ctx, f, baseURL, pk)
+	return describeCatalogued(ctx, f, baseURL, pk, nil)
+}
+
+func describeCatalogued(ctx context.Context, f *fetch.Client, baseURL, pk string, cat *catalog.Catalog) (*APISpec, error) {
+	if cat == nil {
+		loaded, err := catalog.Load()
+		if err != nil {
+			return Describe(ctx, f, baseURL, pk)
+		}
+		cat = loaded
 	}
 	entry, ok := cat.Find(pk)
 	if !ok || entry.OfficialAPI == nil {

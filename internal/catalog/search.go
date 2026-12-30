@@ -14,7 +14,8 @@ type SearchOptions struct {
 // Searcher owns optional index loading, embedding and degraded-search policy.
 // Its zero value loads the local index and uses its model with Ollama. Supplied
 // dependencies allow an embedding adapter and an already loaded index to be reused.
-// It does not cache disk state: subsequent requests can see a refreshed index.
+// Local files are shared per process and re-read once they change, so subsequent
+// requests can still see a refreshed index.
 type Searcher struct {
 	Index    *SemanticIndex
 	Embedder Embedder
@@ -28,6 +29,11 @@ func (s Searcher) Search(ctx context.Context, cat *Catalog, plan QueryPlan, opti
 		result = cat.SearchPlan(plan)
 	} else {
 		index, embedder := s.Index, s.Embedder
+		if index == nil && embedder == nil {
+			if err := ollamaUnreachable(ctx); err != nil {
+				index, embedder = &SemanticIndex{}, unreachableEmbedder{err}
+			}
+		}
 		if index == nil {
 			loaded, err := LoadSemanticIndex(cat)
 			switch {

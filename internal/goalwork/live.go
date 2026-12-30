@@ -27,11 +27,15 @@ type Caller interface {
 func LiveDependencies(client *fetch.Client, base string, caller Caller, searcher catalog.Searcher, policy Policy) Dependencies {
 	inspector := dataset.NewUnifiedInspector(client, base)
 	files := dataset.NewInspector(client, base)
-	var once sync.Once
-	var cat *catalog.Catalog
-	var loadErr error
+	// Search, inspection and calls read the same edition even when the local
+	// file is replaced while the goal runs.
+	pinned := sync.OnceValues(catalog.Load)
 	inspect := func(ctx context.Context, pk string, history bool, version string) (Inspection, error) {
-		res, err := inspector.Inspect(ctx, dataset.InspectionRequest{PK: pk, FileHistory: history, FileVersion: version})
+		cat, err := pinned()
+		if err != nil {
+			return Inspection{}, err
+		}
+		res, err := inspector.Inspect(ctx, dataset.InspectionRequest{Catalog: cat, PK: pk, FileHistory: history, FileVersion: version})
 		if err != nil {
 			return Inspection{}, err
 		}
@@ -39,7 +43,7 @@ func LiveDependencies(client *fetch.Client, base string, caller Caller, searcher
 	}
 	return Dependencies{
 		Preflight: func(ctx context.Context) (Environment, error) {
-			once.Do(func() { cat, loadErr = catalog.Load() })
+			cat, loadErr := pinned()
 			env := Environment{}
 			if loadErr != nil {
 				env.Checks = append(env.Checks, RuntimeCheck{Name: "catalog", Status: "blocked", Detail: loadErr.Error()})
@@ -74,7 +78,7 @@ func LiveDependencies(client *fetch.Client, base string, caller Caller, searcher
 		},
 
 		Search: func(ctx context.Context, query string) (catalog.Result, error) {
-			once.Do(func() { cat, loadErr = catalog.Load() })
+			cat, loadErr := pinned()
 			if loadErr != nil {
 				return catalog.Result{}, loadErr
 			}
@@ -210,7 +214,8 @@ func LiveDependencies(client *fetch.Client, base string, caller Caller, searcher
 			if s.Delivery != "api" || res.API == nil || caller == nil {
 				return Acquired{}, fmt.Errorf("no inspected API caller")
 			}
-			result, err := caller.Call(ctx, apicall.DatasetCallRequest{PK: s.PK, Operation: s.Operation, Params: s.Params})
+			cat, _ := pinned() // The caller falls back to the portal contract without one.
+			result, err := caller.Call(ctx, apicall.DatasetCallRequest{Catalog: cat, PK: s.PK, Operation: s.Operation, Params: s.Params})
 			if err != nil {
 				return Acquired{}, classifyLiveAcquisitionError(err, result)
 			}
