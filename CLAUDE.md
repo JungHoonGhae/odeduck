@@ -110,7 +110,8 @@ Go CLI + MCP. 사람은 정부 SSO 로그인 한 번만 하고 이후 포털 작
 - `.github/workflows/` 커밋은 git 토큰 **workflow 스코프** 필요(kvote에서 겪음, 해결됨).
 - 이건 fragile scraping — data.go.kr HTML 바뀌면 파서가 조용히 빈 결과. `odeduck doctor`가
   각 seam(search·REST describe·LINK handoff·applications)을 라이브 호출해 drift를 시끄럽게 감지(CI용 exit 1).
-  `doctor --adapters-only`는 4개 provider의 11개 canary와 180일 freshness만 점검하며 주간 workflow가
+  `doctor --adapters-only`는 4개 provider의 11개 canary와 180일 freshness만 점검한다. 주간 workflow는
+  `doctor --skip-apply`로 로그인 없이 되는 포털 점검까지 실행하고(접속 실패는 `unreachable`로 구분)
   실패 시 canonical GitHub issue를 생성·갱신한다. LINK matcher, invocation, provider key 또는 revision을
   바꿀 때는 `docs/provider-adapters.md`의 contract-test 규약을 먼저 읽는다.
 - **보안(HIGH, 해결됨)**: `daemon.go`에서 `--remote-allow-origins=*` 제거(스파이크

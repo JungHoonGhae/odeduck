@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
@@ -72,6 +73,22 @@ type Client struct {
 
 	mu      sync.Mutex
 	lastReq time.Time
+
+	accessFailures atomic.Int64
+}
+
+// AccessFailures counts requests that never produced a usable answer: transport
+// errors and gateway/overload statuses. A caller that only sees a parsed result
+// can compare it before and after to tell an outage from changed markup. A plain
+// 500 is not counted because the portal answers it for routes it has retired.
+func (c *Client) AccessFailures() int64 { return c.accessFailures.Load() }
+
+func accessFailureStatus(status int) bool {
+	switch status {
+	case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	}
+	return false
 }
 
 // Option configures a Client.
@@ -325,11 +342,16 @@ func (c *Client) doWithClient(ctx context.Context, httpClient *http.Client, meth
 	}
 	resp, err := httpClient.Do(req)
 	if err != nil {
+		c.accessFailures.Add(1)
 		return nil, fmt.Errorf("%s %s: %w", method, rawURL, err)
 	}
 	defer resp.Body.Close()
+	if accessFailureStatus(resp.StatusCode) {
+		c.accessFailures.Add(1)
+	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, c.maxBody+1))
 	if err != nil {
+		c.accessFailures.Add(1)
 		return nil, err
 	}
 	if int64(len(body)) > c.maxBody {

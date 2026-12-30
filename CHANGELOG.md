@@ -7,6 +7,11 @@ section matching a `vX.Y.Z` tag as the GitHub release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- `odeduck doctor`가 접속 실패를 형식 변경(`drift`)과 구분해 `unreachable`로 표시합니다. 접속 실패는 다시 시도한 뒤
+  판정하며, 종료 코드는 전처럼 1입니다.
+
 ## [0.22.1] - 2026-12-30
 
 기능이 여럿인 REST API에서 둘째 기능부터 요청변수가 경고 없이 비고, 그 때문에 호출까지 막히던 문제를 고쳤습니다.

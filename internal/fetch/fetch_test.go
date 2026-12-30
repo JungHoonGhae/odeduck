@@ -73,6 +73,31 @@ func TestGetSurfacesNon200Body(t *testing.T) {
 }
 
 // Get stamps the configured User-Agent.
+func TestAccessFailuresCountsOutagesNotAnswers(t *testing.T) {
+	status := http.StatusOK
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
+	c := New(WithDelay(0))
+	for _, tt := range []struct {
+		status int
+		want   int64
+	}{{200, 0}, {404, 0}, {500, 0}, {503, 1}, {429, 2}} {
+		status = tt.status
+		if _, err := c.Get(context.Background(), srv.URL); err != nil {
+			t.Fatal(err)
+		}
+		if got := c.AccessFailures(); got != tt.want {
+			t.Errorf("after HTTP %d: failures = %d, want %d", tt.status, got, tt.want)
+		}
+	}
+	srv.Close()
+	if _, err := c.Get(context.Background(), srv.URL); err == nil {
+		t.Fatal("want transport error")
+	}
+	if got := c.AccessFailures(); got != 3 {
+		t.Errorf("after refused connection: failures = %d, want 3", got)
+	}
+}
+
 func TestGetSetsUserAgent(t *testing.T) {
 	var gotUA string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

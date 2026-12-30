@@ -1,4 +1,4 @@
-name: LINK adapter drift
+name: Portal and LINK adapter drift
 
 on:
   schedule:
@@ -22,13 +22,14 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Probe every registered provider canary
+      - name: Probe the portal and every registered provider canary
         id: probe
         continue-on-error: true
         shell: bash
         run: |
+          # No login, key or local catalogue here: those checks report skipped, not drift.
           set -o pipefail
-          go run ./cmd/odeduck doctor --adapters-only --delay 700ms -f table 2>&1 | tee adapter-doctor.txt
+          go run ./cmd/odeduck doctor --skip-apply --delay 700ms -f table 2>&1 | tee adapter-doctor.txt
 
       - name: Open or update a GitHub issue on drift
         if: steps.probe.outcome == 'failure'
@@ -36,10 +37,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          title='[automation] LINK provider adapter drift'
+          title='[automation] Portal or LINK adapter check failed'
           issue_number="$(gh issue list --state open --search "${title} in:title" --json number --jq '.[0].number // empty')"
           {
-            echo 'Scheduled `doctor --adapters-only` detected provider URL drift or a contract older than 180 days.'
+            echo 'Scheduled `doctor --skip-apply` failed. `drift`: a portal or provider format changed, or a contract is older than 180 days. `unreachable`: the site did not answer, so nothing was judged.'
             echo
             echo '```text'
             sed -n '1,200p' adapter-doctor.txt
