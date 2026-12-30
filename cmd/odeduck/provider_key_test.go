@@ -56,7 +56,7 @@ func TestProviderKeyCommandReadsSecretFromStdinAndNeverPrintsIt(t *testing.T) {
 	if err := json.Unmarshal(statusOut.Bytes(), &statuses); err != nil {
 		t.Fatalf("status JSON: %v\n%s", err, statusOut.String())
 	}
-	if len(statuses) != 4 || !statuses[0].Configured {
+	if len(statuses) != len(providerauth.ProviderIDs()) || !statuses[0].Configured {
 		t.Fatalf("statuses = %#v", statuses)
 	}
 

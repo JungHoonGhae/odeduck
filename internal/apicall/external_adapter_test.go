@@ -2,42 +2,32 @@ package apicall
 
 import (
 	"net/url"
+	"strings"
 	"testing"
 )
 
+// The established institutions' IDs, revisions and canaries are pinned by
+// testdata/external-providers.golden.json. This holds for any registration.
 func TestExternalProviderAdapterRegistry(t *testing.T) {
-	want := []struct {
-		id, provider string
-		revision     int
-		canaries     int
-	}{
-		{"safetykorea", "SafetyKorea", 2, 1},
-		{"vworld", "VWorld", 3, 5},
-		{"foodsafetykorea", "FoodSafetyKorea", 2, 1},
-		{"seoul-open-data", "Seoul Open Data Plaza", 2, 4},
-		{"opendart", "OpenDART", 1, 3},
-	}
 	got := ExternalProviderAdapters()
-	if len(got) != len(want) {
-		t.Fatalf("registered adapters = %d, want %d: %+v", len(got), len(want), got)
-	}
 	seen := map[string]bool{}
-	for i := range want {
-		if got[i].ID != want[i].id || got[i].Revision != want[i].revision ||
-			got[i].Provider != want[i].provider || len(got[i].Canaries) != want[i].canaries {
-			t.Errorf("adapter[%d] = %+v, want id=%s revision=%d provider=%s canaries=%d",
-				i, got[i], want[i].id, want[i].revision, want[i].provider, want[i].canaries)
+	for i, info := range got {
+		if info.ID == "" || info.Provider == "" || info.Revision < 1 || len(info.Canaries) == 0 || seen[info.ID] {
+			t.Errorf("adapter[%d] is incomplete or duplicated: %+v", i, info)
 		}
-		if seen[got[i].ID] {
-			t.Errorf("duplicate adapter ID %q", got[i].ID)
+		seen[info.ID] = true
+		provider := externalProviders[i]
+		if provider.contractFor == nil || (provider.request == nil) != (provider.readAnswer == nil) {
+			t.Errorf("%s must recognize a URL and pair every request with an answer reader", info.ID)
 		}
-		seen[got[i].ID] = true
-		for _, canary := range got[i].Canaries {
+		if provider.request != nil && !strings.HasPrefix(provider.auth.CredentialScope, "https://") {
+			t.Errorf("%s calls without an HTTPS credential scope", info.ID)
+		}
+		for _, canary := range info.Canaries {
 			contract := contractFromURL(t, canary.URL)
-			if contract == nil || contract.AdapterID != got[i].ID || contract.AdapterRevision != got[i].Revision ||
-				contract.Provider != got[i].Provider {
-				t.Errorf("canary %q contract = %+v, want %s@r%d/%s",
-					canary.URL, contract, got[i].ID, got[i].Revision, got[i].Provider)
+			if contract == nil || contract.AdapterID != info.ID || contract.AdapterRevision != info.Revision ||
+				contract.Provider != info.Provider {
+				t.Errorf("canary %q contract = %+v, want %s@r%d/%s", canary.URL, contract, info.ID, info.Revision, info.Provider)
 			}
 		}
 	}
@@ -80,11 +70,7 @@ func TestExternalProviderAdaptersRecognizeObservedLinkFamilies(t *testing.T) {
 			if contract == nil {
 				t.Fatal("known provider URL did not match an adapter")
 			}
-			wantRevision := 2
-			if tt.adapterID == "vworld" {
-				wantRevision = 3
-			}
-			if contract.AdapterID != tt.adapterID || contract.AdapterRevision != wantRevision || contract.Provider != tt.provider ||
+			if contract.AdapterID != tt.adapterID || contract.AdapterRevision == 0 || contract.Provider != tt.provider ||
 				contract.ProviderServiceID != tt.serviceID || contract.Auth == nil ||
 				contract.Auth.Placement != tt.placement || contract.Auth.Name != tt.authName || contract.Auth.CredentialScope != tt.scope ||
 				contract.DocumentationURL == "" || contract.ApplicationURL == "" ||

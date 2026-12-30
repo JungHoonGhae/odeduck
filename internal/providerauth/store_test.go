@@ -39,7 +39,7 @@ func TestCredentialLifecycleIsScopedAndNeverListed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(statuses) != 4 {
+	if len(statuses) != len(ProviderIDs()) {
 		t.Fatalf("statuses = %#v", statuses)
 	}
 	for _, status := range statuses {
@@ -128,7 +128,7 @@ func TestCredentialStoreRejectsUnknownProviderAndWeakInput(t *testing.T) {
 }
 
 func TestProviderDefinitionsExposeExactInvocationSupport(t *testing.T) {
-	if got := strings.Join(ProviderIDs(), ","); got != "safetykorea,foodsafetykorea,vworld,opendart" {
+	if got := strings.Join(ProviderIDs(), ","); !strings.HasPrefix(got, "safetykorea,foodsafetykorea,vworld,opendart") {
 		t.Fatalf("provider IDs = %q", got)
 	}
 	if !Supports("vworld", "https://api.vworld.kr/req/") {
@@ -141,7 +141,7 @@ func TestProviderDefinitionsExposeExactInvocationSupport(t *testing.T) {
 
 func TestClearAllRemovesEveryProviderCredential(t *testing.T) {
 	isolateConfigHome(t)
-	for _, provider := range []string{"safetykorea", "foodsafetykorea", "vworld"} {
+	for _, provider := range ProviderIDs() {
 		if err := Set(provider, Credential{Key: "SECRET-FOR-" + provider}); err != nil {
 			t.Fatal(err)
 		}
@@ -201,7 +201,7 @@ func TestClearAllRemovesCredentialsFromConfigRoot(t *testing.T) {
 
 func TestClearAllContinuesAfterOneProviderDeleteFails(t *testing.T) {
 	isolateConfigHome(t)
-	for _, provider := range []string{"safetykorea", "foodsafetykorea", "vworld"} {
+	for _, provider := range ProviderIDs() {
 		if err := Set(provider, Credential{Key: "SECRET-FOR-" + provider}); err != nil {
 			t.Fatal(err)
 		}
@@ -224,7 +224,7 @@ func TestClearAllContinuesAfterOneProviderDeleteFails(t *testing.T) {
 	if err := ClearAll(); err == nil {
 		t.Fatal("ClearAll should report the blocked safetykorea path")
 	}
-	for _, provider := range []string{"foodsafetykorea", "vworld"} {
+	for _, provider := range ProviderIDs()[1:] {
 		def, ok := definition(provider)
 		if !ok {
 			t.Fatalf("missing provider definition: %s", provider)

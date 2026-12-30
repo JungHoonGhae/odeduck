@@ -167,8 +167,12 @@ func TestAdapterCheckRunsTheStandaloneCanaryPath(t *testing.T) {
 	srv := fixtureServer(t)
 	defer srv.Close()
 
+	canaries := 0
+	for _, adapter := range apicall.ExternalProviderAdapters() {
+		canaries += len(adapter.Canaries)
+	}
 	check := AdapterCheck(context.Background(), fetch.New(fetch.WithDelay(0)), srv.URL)
-	if check.Status != StatusOK || !strings.Contains(check.Detail, "canary 14개") {
+	if check.Status != StatusOK || !strings.Contains(check.Detail, fmt.Sprintf("canary %d개", canaries)) {
 		t.Fatalf("adapter check = %+v", check)
 	}
 }
