@@ -282,7 +282,7 @@ type schemaDataset struct {
 	Name                string `json:"name"`
 	AlternateName       string `json:"alternateName"`
 	Description         string `json:"description"`
-	License             string `json:"license"`
+	License             any    `json:"license"`
 	DateModified        string `json:"dateModified"`
 	DatasetTimeInterval string `json:"datasetTimeInterval"`
 	EncodingFormat      string `json:"encodingFormat"`
@@ -291,6 +291,38 @@ type schemaDataset struct {
 	Creator             struct {
 		Name string `json:"name"`
 	} `json:"creator"`
+	AdditionalProperty []struct {
+		Name  string `json:"name"`
+		Value any    `json:"value"`
+	} `json:"additionalProperty"`
+}
+
+// licenseName accepts both Schema.org forms the portal has published: plain
+// text, and a CreativeWork carrying the same text as its name.
+func (s schemaDataset) licenseName() (string, bool) {
+	switch license := s.License.(type) {
+	case nil:
+		return "", true
+	case string:
+		return license, true
+	case map[string]any:
+		name, ok := license["name"].(string)
+		return name, ok
+	}
+	return "", false
+}
+
+func (s schemaDataset) updateCycle() string {
+	if s.DatasetTimeInterval != "" {
+		return s.DatasetTimeInterval
+	}
+	for _, property := range s.AdditionalProperty {
+		if property.Name == "업데이트 주기" {
+			value, _ := property.Value.(string)
+			return value
+		}
+	}
+	return ""
 }
 
 type standardContractMetadata struct {
@@ -322,6 +354,11 @@ func (i *Inspector) standardMetadata(ctx context.Context, pk string) (standardCo
 	if name == "" {
 		name = strings.TrimSpace(schema.Name)
 	}
+	license, ok := schema.licenseName()
+	warning := ""
+	if !ok {
+		warning = "표준 메타데이터의 license 형식을 해석하지 못해 이용허락 정보를 metadata.license에 싣지 못했습니다"
+	}
 	metadata := map[string]string{}
 	// Schema.org also permits structured coverage. Preserve plain declarations
 	// without guessing a label from an object or failing unrelated metadata.
@@ -332,7 +369,7 @@ func (i *Inspector) standardMetadata(ctx context.Context, pk string) (standardCo
 	}
 	for key, value := range map[string]string{
 		"name": schema.Name, "alternateName": schema.AlternateName,
-		"description": schema.Description, "license": schema.License,
+		"description": schema.Description, "license": license,
 	} {
 		if strings.TrimSpace(value) != "" {
 			metadata[key] = strings.TrimSpace(value)
@@ -340,14 +377,14 @@ func (i *Inspector) standardMetadata(ctx context.Context, pk string) (standardCo
 	}
 	return standardContractMetadata{
 			Name: name, Provider: strings.TrimSpace(schema.Creator.Name),
-			UpdateCycle:    strings.TrimSpace(schema.DatasetTimeInterval),
+			UpdateCycle:    strings.TrimSpace(schema.updateCycle()),
 			ModifiedAt:     strings.TrimSpace(schema.DateModified),
 			DeclaredFormat: strings.ToUpper(strings.TrimSpace(schema.EncodingFormat)),
 			Metadata:       metadata,
 		}, Evidence{
 			Purpose: "metadata", Kind: EvidenceStandardMetadata,
 			URL: metadataURL, Stability: StabilityDocumented,
-		}, ""
+		}, warning
 }
 
 // Observe retrieves an Adapter-created Asset and returns a bounded profile of

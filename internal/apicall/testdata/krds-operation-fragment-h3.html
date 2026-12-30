@@ -1,0 +1,122 @@
+<div class="data-info-tit">
+				<h2>
+					선거ID, 선거종류, 선거구명, 시도명을 입력받아 후보자 관련 기초정보 및 정당명, 직업, 학력, 경력, 기호등을 조회할 수 있는 후보자 정보 조회 서비스
+		</h2>
+	</div>
+<div class="data-report-group">
+		<div class="data-report">
+						<h3 class="detail-subsection-heading">API 기본 정보</h3>
+			<div class="line-box type2">
+				<ul class="info-ul">
+					<li>
+						<strong class="key">활용승인 절차</strong>
+						<div class="value">
+							개발단계 :
+									자동승인
+							/ 운영단계 :
+									심의승인
+						</div>
+					</li>
+					<li>
+						<strong class="key">신청 가능 트래픽</strong>
+						<div class="value">
+									개발계정 : 10,000
+									/ 운영계정 : 활용사례 등록시 신청하면 트래픽 증가 가능
+						</div>
+					</li>
+					<li>
+						<strong class="key">요청주소</strong>
+						<div class="value">
+									https://apis.data.go.kr/9760000/PofelcddInfoInqireService/getPofelcddRegistSttusInfoInqire
+						</div>
+					</li>
+					<li>
+						<strong class="key">서비스 URL</strong>
+						<div class="value">
+									https://apis.data.go.kr/9760000/PofelcddInfoInqireService</a>
+						</div>
+					</li>
+				</ul>
+			</div>
+		</div>
+			<div class="data-report">
+						<h3 class="detail-subsection-heading">요청변수(Request Parameter)</h3>
+				<div class="krds-table-wrap m-table">
+					<table class="tbl col bg data">
+						<caption>해당 오픈API의 요청변수(Request Parameter) 항목에 대한 표로, 국문항목명, 영문 항목명, 항목크기, 항목구분, 샘플데이터, 항목 설명순으로 나열됩니다.</caption>
+						<colgroup>
+							<col style="width: 15%;">
+							<col style="width: 18%;">
+							<col style="width: 10%;">
+							<col style="width: 10%;">
+							<col style="width: 13%;">
+							<col>
+						</colgroup>
+						<thead>
+						<tr>
+							<th scope="col">항목명(국문)</th>
+							<th scope="col">항목명(영문)</th>
+							<th scope="col">항목크기</th>
+							<th scope="col">항목구분</th>
+							<th scope="col">샘플데이터</th>
+							<th scope="col">항목설명</th>
+						</tr>
+						</thead>
+						<tbody>
+										<tr>
+											<td data-paramtr-kor-nm="한 페이지 결과 수">한 페이지 결과 수</td>
+											<td data-paramtr-nm="numOfRows">numOfRows</td>
+											<td data-paramtr-size="1000" class="just-pc">1000</td>
+											<td data-paramtr-division="옵션" class="just-pc">옵션</td>
+											<td data-paramtr-bass-value="10" class="just-pc">10</td>
+											<td data-paramtr-dc="한 페이지 결과 수" >한 페이지 결과 수</td>
+										</tr>
+										<tr>
+											<td data-paramtr-kor-nm="선거ID">선거ID</td>
+											<td data-paramtr-nm="sgId">sgId</td>
+											<td data-paramtr-size="10" class="just-pc">10</td>
+											<td data-paramtr-division="필수" class="just-pc">필수</td>
+											<td data-paramtr-bass-value="20231011" class="just-pc">20231011</td>
+											<td data-paramtr-dc="선거ID" >선거ID</td>
+										</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div class="data-report">
+						<h3 class="detail-subsection-heading">출력결과(Response Element)</h3>
+				<div class="krds-table-wrap m-table">
+					<table class="tbl col bg data">
+						<caption>해당 오픈API의 출력결과(Response Element) 항목에 대한 표로, 국문항목명, 영문 항목명, 항목크기, 항목구분, 샘플데이터, 항목 설명순으로 나열됩니다.</caption>
+						<colgroup>
+							<col style="width: 15%;">
+							<col style="width: 18%;">
+							<col style="width: 10%;">
+							<col style="width: 10%;">
+							<col style="width: 13%;">
+							<col>
+						</colgroup>
+						<thead>
+						<tr>
+							<th scope="col">항목명(국문)</th>
+							<th scope="col">항목명(영문)</th>
+							<th scope="col">항목크기</th>
+							<th scope="col">항목구분</th>
+							<th scope="col">샘플데이터</th>
+							<th scope="col">항목설명</th>
+						</tr>
+						</thead>
+						<tbody>
+										<tr>
+											<td>결과코드</td>
+											<td>resultCode</td>
+											<td class="just-pc">10</td>
+											<td class="just-pc">필수</td>
+											<td class="just-pc">INFO-00</td>
+											<td>결과코드</td>
+										</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+</div>

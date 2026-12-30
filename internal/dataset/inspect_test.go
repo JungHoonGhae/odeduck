@@ -135,6 +135,66 @@ func TestInspectorResolvesPortalHostedFileIntoActionableAsset(t *testing.T) {
 	}
 }
 
+// Observed 2026-12-30: the portal publishes license as a Schema.org CreativeWork and the
+// update cycle as an additionalProperty. The plain-string form is covered above.
+func TestInspectorReadsStructuredStandardMetadata(t *testing.T) {
+	const (
+		base = "https://portal.test"
+		pk   = "15117154"
+	)
+	inspect := func(t *testing.T, license string) *Contract {
+		t.Helper()
+		transport := fixtureTransport{gets: map[string]*fetch.Response{
+			base + "/catalog/" + pk + "/fileData.json": htmlResponse(`{
+				"@context":"https://schema.org","@type":"Dataset",
+				"name":"한국산업단지공단_전국지식산업센터현황",
+				"alternateName":"한국산업단지공단_전국지식산업센터현황_20250630",
+				"description":"전국지식산업센터현황 자료입니다.",
+				"license":` + license + `,
+				"dateModified":"2026-09-28",
+				"creator":{"name":"한국산업단지공단","@type":"Organization"},
+				"encodingFormat":"CSV",
+				"additionalProperty":[
+					{"name":"분류체계","value":"산업·통상·중소기업 - 산업·중소기업일반","@type":"PropertyValue"},
+					{"name":"업데이트 주기","value":"연간","@type":"PropertyValue"}
+				]}`),
+			base + "/data/" + pk + "/fileData.do": htmlResponse(`<h1>전국지식산업센터현황</h1>`),
+		}}
+		contract, err := NewInspector(transport, base).Inspect(context.Background(), Ref{PK: pk, Delivery: DeliveryFile})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if contract.Name != "한국산업단지공단_전국지식산업센터현황_20250630" || contract.Provider != "한국산업단지공단" ||
+			contract.ModifiedAt != "2026-09-28" || contract.DeclaredFormat != "CSV" || contract.UpdateCycle != "연간" ||
+			contract.Metadata["description"] != "전국지식산업센터현황 자료입니다." {
+			t.Errorf("contract = %+v", contract)
+		}
+		if len(contract.Evidence) != 2 || contract.Evidence[0].Kind != EvidenceStandardMetadata {
+			t.Errorf("evidence = %+v", contract.Evidence)
+		}
+		return contract
+	}
+
+	t.Run("creative work", func(t *testing.T) {
+		contract := inspect(t, `{"name":"이용허락범위 제한 없음","url":"https://www.data.go.kr/ugs/selectPortalPolicyView.do","@type":"CreativeWork"}`)
+		if got := contract.Metadata["license"]; got != "이용허락범위 제한 없음" {
+			t.Errorf("license = %q", got)
+		}
+		if len(contract.Warnings) != 1 || !strings.Contains(contract.Warnings[0], "다운로드 계약") {
+			t.Errorf("warnings = %q", contract.Warnings)
+		}
+	})
+	t.Run("unknown shape is reported without losing the rest", func(t *testing.T) {
+		contract := inspect(t, `["이용허락범위 제한 없음"]`)
+		if got, exists := contract.Metadata["license"]; exists {
+			t.Errorf("license = %q, want absent", got)
+		}
+		if len(contract.Warnings) != 2 || !strings.Contains(contract.Warnings[0], "license") {
+			t.Errorf("warnings = %q", contract.Warnings)
+		}
+	})
+}
+
 func TestInspectorFallsBackToLabelledHTMLWhenStandardMetadataFails(t *testing.T) {
 	const (
 		base = "https://portal.test"
