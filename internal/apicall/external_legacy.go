@@ -20,19 +20,6 @@ var openDART = externalProvider{
 	contractFor: openDARTAdapter{}.ContractFor,
 }
 
-var seoulOpenData = externalProvider{
-	ExternalProviderAdapterInfo: ExternalProviderAdapterInfo{
-		ID: "seoul-open-data", Revision: 2, Provider: "Seoul Open Data Plaza",
-		Canaries: []ExternalProviderAdapterCanary{
-			{Variant: "metro-legacy", PK: "15058052", URL: "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12764&srvType=A&serviceKind=1&currentPageNo=1"},
-			{Variant: "metro-current", PK: "15125683", URL: "https://data.seoul.go.kr/dataList/OA-15799/A/1/datasetView.do"},
-			{Variant: "general-legacy", PK: "15044244", URL: "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12033&srvType=S&serviceKind=1&currentPageNo=1"},
-			{Variant: "general-current", PK: "15058404", URL: "http://data.seoul.go.kr/dataList/OA-15442/S/1/datasetView.do"},
-		},
-	},
-	contractFor: seoulOpenDataAdapter{}.ContractFor,
-}
-
 func (c *ExternalCaller) callLegacy(ctx context.Context, contract *ExternalContract, operation string, params map[string]string, credential ExternalCredential) (*CallResult, error) {
 	var req *http.Request
 	var err error
