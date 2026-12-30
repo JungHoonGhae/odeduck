@@ -230,7 +230,7 @@ func LiveDependencies(client *fetch.Client, base string, caller Caller, searcher
 			if err != nil {
 				return Acquired{}, err
 			}
-			return Acquired{Rows: rows, Delivery: result.Delivery, Operation: result.Operation, ContentSHA256: digest(result.Body), ContractSHA256: digest(res.API), Warnings: []string{"Only the requested API response is observed; pagination and population coverage are not inferred. API content hash covers decoded canonical JSON, not transport bytes."}}, nil
+			return Acquired{Rows: rows, Delivery: result.Delivery, Operation: result.Operation, ContentSHA256: digest(result.Body), ContractSHA256: digest(res.API), SourceURL: result.SourceURL, Warnings: []string{"Only the requested API response is observed; pagination and population coverage are not inferred. API content hash covers decoded canonical JSON, not transport bytes."}}, nil
 		},
 	}
 }
@@ -389,8 +389,10 @@ func selectedFileVersion(version string, c *dataset.Contract) bool {
 }
 
 func sensitiveParameter(name string) bool {
-	name = strings.ToLower(strings.NewReplacer("_", "", "-", "", " ", "").Replace(name))
-	switch name {
+	if apicall.IsExternalKeyName(name) {
+		return true
+	}
+	switch strings.ToLower(strings.NewReplacer("_", "", "-", "", " ", "").Replace(name)) {
 	case "key", "servicekey", "apikey", "authkey", "accesskey", "certkey", "token", "accesstoken", "refreshtoken", "password", "secret", "clientsecret", "authorization", "cookie":
 		return true
 	}

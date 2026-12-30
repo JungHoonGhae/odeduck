@@ -21,7 +21,7 @@ func TestExternalCallerWithholdsCredentialBearingResponses(t *testing.T) {
 			contract := &ExternalContract{AdapterID: "safetykorea", Auth: &ExternalAuthContract{Placement: "header", Name: "AuthKey", CredentialScope: "https://www.safetykorea.kr/openapi/api/"}}
 			caller := newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(req *http.Request) (*http.Response, error) {
 				return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {tc.contentType}}, Body: io.NopCloser(strings.NewReader(tc.body)), Request: req}, nil
-			})}, nil)
+			})})
 			result, err := caller.Call(context.Background(), contract, "certificationDetail", map[string]string{"certNum": "SU123"}, ExternalCredential{Key: "fixture-secret+token=="})
 			if result != nil || err == nil {
 				t.Fatalf("credential-bearing result must be withheld; returned=%t err=%v", result != nil, err)
@@ -40,17 +40,15 @@ func TestExternalCredentialBoundaryCoversQueryAndPathPlacement(t *testing.T) {
 		params    map[string]string
 	}{
 		{ExternalContract{AdapterID: "vworld", ProviderFamily: "address", Auth: &ExternalAuthContract{Placement: "query", Name: "key", CredentialScope: "https://api.vworld.kr/req/"}}, "GetCoord", map[string]string{"type": "road", "address": "판교로 242"}},
-		{ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", Auth: &ExternalAuthContract{Placement: "path", Name: "keyId", CredentialScope: "https://openapi.foodsafetykorea.go.kr/api/"}}, "list", map[string]string{"dataType": "json", "startIdx": "1", "endIdx": "10"}},
+		{ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", DocumentationURL: foodDocumentURL, Auth: &ExternalAuthContract{Placement: "path", Name: "keyId", CredentialScope: "https://openapi.foodsafetykorea.go.kr/api/"}}, "list", map[string]string{"dataType": "json", "startIdx": "1", "endIdx": "10"}},
 	} {
 		t.Run(tc.contract.AdapterID, func(t *testing.T) {
 			for _, status := range []int{200, 500} {
 				called := false
-				caller := newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(req *http.Request) (*http.Response, error) {
+				caller := newExternalCaller(&http.Client{Transport: withFoodDocument(func(req *http.Request) (*http.Response, error) {
 					called = true
 					return &http.Response{StatusCode: status, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(`{"value":"fixture\u002dsecret-token"}`)), Request: req}, nil
-				})}, func(context.Context, *ExternalContract) (map[string]Param, error) {
-					return map[string]Param{"dataType": {Name: "dataType", Required: "필수"}, "startIdx": {Name: "startIdx", Required: "필수"}, "endIdx": {Name: "endIdx", Required: "필수"}}, nil
-				})
+				})})
 				result, err := caller.Call(context.Background(), &tc.contract, tc.operation, tc.params, ExternalCredential{Key: "fixture-secret-token"})
 				if !called || result != nil || err == nil || strings.Contains(err.Error(), "fixture-secret") {
 					t.Fatalf("credential placement boundary failed: called=%t returned=%t err=%v", called, result != nil, err)

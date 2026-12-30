@@ -75,7 +75,11 @@ type CallResult struct {
 	Operation    string         `json:"operation,omitempty"`
 	Body         any            `json:"body"`
 	Profile      *SampleProfile `json:"profile,omitempty"`
-	rawBody      []byte
+	// SourceURL is the dataset's official page and RetrievedAt the UTC time this
+	// response arrived, so an answer can be traced without the conversation.
+	SourceURL   string `json:"sourceUrl,omitempty"`
+	RetrievedAt string `json:"retrievedAt,omitempty"`
+	rawBody     []byte
 }
 
 // Call injects serviceKey, GETs the endpoint, and surfaces the response. The
@@ -200,6 +204,12 @@ func echoesCredential(value any, key string) bool {
 				return true
 			}
 		}
+	case nil, bool, float64, json.Number:
+	default:
+		// Any other shape is inspected the way it would be surfaced.
+		var plain any
+		data, err := json.Marshal(v)
+		return err != nil || json.Unmarshal(data, &plain) != nil || echoesCredential(plain, key)
 	}
 	return false
 }

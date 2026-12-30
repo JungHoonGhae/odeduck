@@ -7,12 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
 
+	"github.com/JungHoonGhae/odeduck/internal/apicall"
 	"github.com/JungHoonGhae/odeduck/internal/catalog"
 	"github.com/JungHoonGhae/odeduck/internal/dataset"
 	"github.com/JungHoonGhae/odeduck/internal/modelusage"
@@ -117,6 +119,7 @@ type Acquired struct {
 	Archive        *dataset.ArchiveProvenance
 	CSV            *dataset.CSVProvenance
 	Document       *dataset.DocumentProvenance
+	SourceURL      string // official dataset page this response came from
 }
 type Decision struct {
 	Topic         string           `json:"topic,omitempty"`       // read_guide only; local instruction reference
@@ -155,6 +158,7 @@ type Observation struct {
 	ContractSHA256 string                      `json:"contractSha256,omitempty"`
 	RowsSHA256     string                      `json:"rowsSha256"`
 	ObservedAt     string                      `json:"observedAt"`
+	SourceURL      string                      `json:"sourceUrl,omitempty"`
 	Columns        []string                    `json:"columns"`
 	ColumnTypes    map[string][]string         `json:"columnTypes"`
 	ColumnProfiles map[string]ColumnProfile    `json:"columnProfiles"`
@@ -289,6 +293,9 @@ func StartRequest(request Request, policy Policy, deps Dependencies) (*Engine, e
 	goal = strings.TrimSpace(goal)
 	if len(goal) == 0 || len(goal) > 4000 {
 		return nil, fmt.Errorf("goal must contain 1–4000 bytes")
+	}
+	if apicall.HoldsExternalKey(goal) {
+		return nil, errTypedCredential()
 	}
 	if policy.MaxRounds == 0 {
 		policy.MaxRounds = 32
@@ -473,7 +480,12 @@ func (e *Engine) Advance(ctx context.Context, revision int, d Decision) (View, e
 	e.state.Revision++
 	priorStatus := e.state.Status
 	e.state.Status = "exploring"
-	err = e.act(ctx, d)
+	if e.holdsTypedKey(d) {
+		// Keep only the action: any other field may be copied into the gap.
+		d, err = Decision{Action: apicall.MaskExternalKeys(d.Action)}, errTypedCredential()
+	} else {
+		err = e.act(ctx, d)
+	}
 	if d.Action == "read_guide" {
 		e.state.Status = priorStatus
 	}
@@ -500,6 +512,43 @@ func (e *Engine) Advance(ctx context.Context, revision int, d Decision) (View, e
 		e.state.Status = "budget_exhausted"
 	}
 	return e.snapshot(false), ctx.Err()
+}
+
+func errTypedCredential() error {
+	return fmt.Errorf("credential parameters and values are forbidden: %s", apicall.ExternalKeyStorageHint())
+}
+
+// holdsTypedKey looks at every string and map key of a decision, because all of
+// them can end up in the goal record.
+func (e *Engine) holdsTypedKey(d Decision) bool {
+	var called []string
+	if d.Sample != nil {
+		if n := e.node(d.Sample.PK); n != nil && n.Inspection != nil {
+			res, ok := n.Inspection.handle.(*dataset.InspectionResult)
+			if ok && res.API != nil && res.API.Handoff != nil && res.API.Handoff.Contract != nil {
+				called = append(called, res.API.Handoff.Contract.AdapterID)
+			}
+		}
+	}
+	var holds func(any) bool
+	holds = func(value any) bool {
+		switch value := value.(type) {
+		case string:
+			return apicall.HoldsExternalKey(value, called...)
+		case []any:
+			return slices.ContainsFunc(value, holds)
+		case map[string]any:
+			for name, item := range value {
+				if holds(name) || holds(item) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	var fields any
+	b, err := json.Marshal(d)
+	return err != nil || json.Unmarshal(b, &fields) != nil || holds(fields)
 }
 
 func (e *Engine) act(ctx context.Context, d Decision) error {
@@ -653,7 +702,7 @@ func (e *Engine) act(ctx context.Context, d Decision) error {
 		}
 		for k := range s.Params {
 			if sensitiveParameter(k) {
-				return fmt.Errorf("credential parameters are forbidden")
+				return errTypedCredential()
 			}
 		}
 		n := e.node(s.PK)
@@ -773,7 +822,7 @@ func (e *Engine) act(ctx context.Context, d Decision) error {
 		if declared, ok := n.Inspection.Declarations[s.Delivery]; ok && s.Reduce == nil && s.Compare == nil && s.Document == nil {
 			declaration = &declared
 		}
-		e.state.Observations = append(e.state.Observations, Observation{Comparison: acq.Comparison, Reduction: acq.Reduction, Spatial: acq.Spatial, ID: id, PK: s.PK, Delivery: acq.Delivery, Operation: acq.Operation, Asset: s.Asset, RowPath: s.RowPath, RequestSHA256: digest(s), ContentSHA256: acq.ContentSHA256, ContractSHA256: acq.ContractSHA256, RowsSHA256: digest(rows), ObservedAt: time.Now().UTC().Format(time.RFC3339Nano), Columns: names, ColumnTypes: columnTypes, ColumnProfiles: profileColumns(rows, names), RowCount: len(rows), Warnings: acq.Warnings, Selection: acq.Selection, Table: cloneTableProvenance(acq.Table), Archive: cloneArchiveProvenance(acq.Archive), CSV: cloneCSVProvenance(acq.CSV), Document: cloneDocumentProvenance(acq.Document), Declaration: declaration})
+		e.state.Observations = append(e.state.Observations, Observation{Comparison: acq.Comparison, Reduction: acq.Reduction, Spatial: acq.Spatial, ID: id, PK: s.PK, Delivery: acq.Delivery, Operation: acq.Operation, Asset: s.Asset, RowPath: s.RowPath, RequestSHA256: digest(s), ContentSHA256: acq.ContentSHA256, ContractSHA256: acq.ContractSHA256, RowsSHA256: digest(rows), ObservedAt: time.Now().UTC().Format(time.RFC3339Nano), SourceURL: acq.SourceURL, Columns: names, ColumnTypes: columnTypes, ColumnProfiles: profileColumns(rows, names), RowCount: len(rows), Warnings: acq.Warnings, Selection: acq.Selection, Table: cloneTableProvenance(acq.Table), Archive: cloneArchiveProvenance(acq.Archive), CSV: cloneCSVProvenance(acq.CSV), Document: cloneDocumentProvenance(acq.Document), Declaration: declaration})
 		e.state.SampleAttempts[attemptIndex].Status = "acquired"
 		e.state.SampleAttempts[attemptIndex].FailureKind = ""
 		e.state.SampleAttempts[attemptIndex].ObservationID = id

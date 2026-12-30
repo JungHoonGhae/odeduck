@@ -17,10 +17,12 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/JungHoonGhae/odeduck/internal/apicall"
 	"github.com/JungHoonGhae/odeduck/internal/portal"
 )
 
@@ -36,7 +38,21 @@ const (
 )
 
 var relationPattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]{2,63}$`)
+
 var credentialMaterialPattern = regexp.MustCompile(`(?i)(service[_-]?key|api[_-]?key|access[_-]?token|authorization|secret|bearer|인증키|일반인증키|인코딩키|디코딩키)\s*[:=]?\s*[a-z0-9%._~+/=-]{12,}`)
+
+// holdsProviderKey follows the registered institutions. The ledger does not know
+// which institution a LINK dataset calls, so either side being LINK is enough for
+// a bare "key" to count.
+func holdsProviderKey(a Assessment) bool {
+	var called []string
+	if strings.EqualFold(a.Left.Delivery, "LINK") || strings.EqualFold(a.Right.Delivery, "LINK") {
+		for _, provider := range apicall.ExternalProviderAdapters() {
+			called = append(called, provider.ID)
+		}
+	}
+	return slices.ContainsFunc(persistedStrings(a), func(s string) bool { return apicall.HoldsExternalKey(s, called...) })
+}
 
 type FieldEvidence struct {
 	Key            string `json:"key" jsonschema:"expectedKeys member represented by this field"`
@@ -272,6 +288,9 @@ func validate(a Assessment) error {
 	}
 	if err := validateDataset("right", a.Right); err != nil {
 		return err
+	}
+	if holdsProviderKey(a) {
+		return errors.New("connection assessment에는 credential 값을 넣을 수 없습니다 — " + apicall.ExternalKeyStorageHint())
 	}
 	if containsCredentialMaterial(persistedStrings(a)...) {
 		return errors.New("connection assessment에는 credential 값을 넣을 수 없습니다")

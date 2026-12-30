@@ -19,6 +19,23 @@ type externalRoundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f externalRoundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
 
+const foodDocumentURL = "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040"
+
+// withFoodDocument answers the FoodSafetyKorea request table and passes every
+// other request on.
+func withFoodDocument(next externalRoundTripFunc) externalRoundTripFunc {
+	return func(req *http.Request) (*http.Response, error) {
+		if req.URL.Host != "www.foodsafetykorea.go.kr" {
+			return next(req)
+		}
+		page := `<input id="svc_no" value="I-0040"><table><caption>요청인자</caption><tbody>`
+		for _, name := range []string{"keyId", "serviceId", "dataType", "startIdx", "endIdx", "PRMS_DT"} {
+			page += `<tr><td></td><td>` + name + `</td><td>필수</td><td></td></tr>`
+		}
+		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(page + `</tbody></table>`)), Request: req}, nil
+	}
+}
+
 func TestExternalCallerInvokesTypedSafetyKoreaOperation(t *testing.T) {
 	contract := &ExternalContract{
 		AdapterID: "safetykorea",
@@ -49,7 +66,7 @@ func TestExternalCallerInvokesTypedSafetyKoreaOperation(t *testing.T) {
 			Request:    req,
 		}, nil
 	})
-	caller := newExternalCaller(&http.Client{Transport: transport}, nil)
+	caller := newExternalCaller(&http.Client{Transport: transport})
 	result, err := caller.Call(context.Background(), contract, "certificationList", map[string]string{
 		"conditionKey": "productName", "conditionValue": "완구",
 	}, ExternalCredential{Key: "SAFETY-SECRET-123"})
@@ -76,7 +93,7 @@ func TestExternalCallerRedactsSecretsAndRejectsProviderFailures(t *testing.T) {
 		transport := externalRoundTripFunc(func(*http.Request) (*http.Response, error) {
 			return nil, fmt.Errorf("dial https://provider.example/%s?key=%s", url.PathEscape(secret), url.QueryEscape(secret))
 		})
-		_, err := newExternalCaller(&http.Client{Transport: transport}, nil).Call(
+		_, err := newExternalCaller(&http.Client{Transport: transport}).Call(
 			context.Background(), contract, "certificationDetail", params, ExternalCredential{Key: secret})
 		if err == nil || strings.Contains(err.Error(), secret) || strings.Contains(err.Error(), url.PathEscape(secret)) || strings.Contains(err.Error(), url.QueryEscape(secret)) {
 			t.Fatalf("transport error leaked secret: %v", err)
@@ -88,7 +105,7 @@ func TestExternalCallerRedactsSecretsAndRejectsProviderFailures(t *testing.T) {
 			return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": []string{"application/json"}},
 				Body: io.NopCloser(strings.NewReader(`{"resultCode":"4000","resultMsg":"bad ` + secret + `"}`)), Request: req}, nil
 		})
-		result, err := newExternalCaller(&http.Client{Transport: transport}, nil).Call(
+		result, err := newExternalCaller(&http.Client{Transport: transport}).Call(
 			context.Background(), contract, "certificationDetail", params, ExternalCredential{Key: secret})
 		if err == nil || result != nil || strings.Contains(err.Error(), secret) {
 			t.Fatal("credential-bearing provider failure must be withheld, not returned with replacement values")
@@ -99,7 +116,7 @@ func TestExternalCallerRedactsSecretsAndRejectsProviderFailures(t *testing.T) {
 		transport := externalRoundTripFunc(func(req *http.Request) (*http.Response, error) {
 			return &http.Response{StatusCode: http.StatusFound, Header: http.Header{"Location": []string{"https://other.example/"}}, Body: io.NopCloser(strings.NewReader("redirect")), Request: req}, nil
 		})
-		_, err := newExternalCaller(&http.Client{Transport: transport}, nil).Call(
+		_, err := newExternalCaller(&http.Client{Transport: transport}).Call(
 			context.Background(), contract, "certificationDetail", params, ExternalCredential{Key: secret})
 		if !errors.Is(err, ErrExternalRedirect) {
 			t.Fatalf("error = %v, want ErrExternalRedirect", err)
@@ -121,7 +138,7 @@ func TestExternalCallerRejectsOversizedStructuredAndBinaryResponses(t *testing.T
 					Request:    req,
 				}, nil
 			})
-			_, err := newExternalCaller(&http.Client{Transport: transport}, nil).Call(
+			_, err := newExternalCaller(&http.Client{Transport: transport}).Call(
 				context.Background(), contract, "certificationDetail", map[string]string{"certNum": "SU123"},
 				ExternalCredential{Key: "SAFETY-SECRET-123"})
 			if !errors.Is(err, fetch.ErrResponseTooLarge) {
@@ -160,7 +177,7 @@ func TestExternalCallerSupportsAllDocumentedSafetyKoreaOperations(t *testing.T) 
 				}
 				return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": []string{"application/json"}}, Body: io.NopCloser(strings.NewReader(`{"resultCode":"2000"}`)), Request: req}, nil
 			})
-			caller := newExternalCaller(&http.Client{Transport: transport}, nil)
+			caller := newExternalCaller(&http.Client{Transport: transport})
 			if _, err := caller.Call(context.Background(), contract, tt.operation, tt.params, ExternalCredential{Key: "SAFETY-SECRET-123"}); err != nil {
 				t.Fatalf("Call: %v", err)
 			}
@@ -170,7 +187,7 @@ func TestExternalCallerSupportsAllDocumentedSafetyKoreaOperations(t *testing.T) 
 	caller := newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(*http.Request) (*http.Response, error) {
 		t.Fatal("invalid input reached transport")
 		return nil, nil
-	})}, nil)
+	})})
 	for _, tc := range []struct {
 		op     string
 		params map[string]string
@@ -194,19 +211,11 @@ func TestExternalCallerInspectsAndInvokesFoodSafetyKoreaService(t *testing.T) {
 	}
 	inspections := 0
 	apiRequests := 0
-	inspector := func(_ context.Context, got *ExternalContract) (map[string]Param, error) {
-		inspections++
-		if got.ProviderServiceID != "I-0040" {
-			t.Fatalf("inspected contract = %#v", got)
-		}
-		return map[string]Param{
-			"dataType": {Name: "dataType", Required: "필수"},
-			"startIdx": {Name: "startIdx", Required: "필수"},
-			"endIdx":   {Name: "endIdx", Required: "필수"},
-			"PRMS_DT":  {Name: "PRMS_DT", Required: "선택"},
-		}, nil
-	}
 	transport := externalRoundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Host == "www.foodsafetykorea.go.kr" {
+			inspections++
+			return withFoodDocument(nil)(req)
+		}
 		apiRequests++
 		wantPath := "/api/FOOD-SECRET-123/I-0040/json/1/10/PRMS_DT=20260101"
 		if req.URL.Scheme != "https" || req.URL.Host != "openapi.foodsafetykorea.go.kr" || req.URL.EscapedPath() != wantPath {
@@ -215,7 +224,7 @@ func TestExternalCallerInspectsAndInvokesFoodSafetyKoreaService(t *testing.T) {
 		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": []string{"application/json"}},
 			Body: io.NopCloser(strings.NewReader(`{"I-0040":{"total_count":"1","RESULT":{"CODE":"INFO-000","MSG":"정상처리되었습니다."}}}`)), Request: req}, nil
 	})
-	caller := newExternalCaller(&http.Client{Transport: transport}, inspector)
+	caller := newExternalCaller(&http.Client{Transport: transport})
 	for i := 0; i < 2; i++ {
 		result, err := caller.Call(context.Background(), contract, "list", map[string]string{
 			"dataType": "json", "startIdx": "1", "endIdx": "10", "PRMS_DT": "20260101",
@@ -242,32 +251,38 @@ func TestExternalCallerInspectsAndInvokesFoodSafetyKoreaService(t *testing.T) {
 	}
 }
 
-func TestFoodSafetySchemaCacheExpiresAndSeparatesAdapterRevisions(t *testing.T) {
+func TestExternalSchemaCacheExpiresAndSeparatesAdapterRevisions(t *testing.T) {
 	inspections := 0
-	caller := newExternalCaller(&http.Client{}, func(_ context.Context, _ *ExternalContract) (map[string]Param, error) {
+	caller := newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(req *http.Request) (*http.Response, error) {
 		inspections++
-		return map[string]Param{"dataType": {Name: "dataType", Required: "필수"}}, nil
-	})
+		return withFoodDocument(nil)(req)
+	})})
 	now := time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
 	caller.now = func() time.Time { return now }
+	inspect := func(contract *ExternalContract) error {
+		_, err := caller.inspect(context.Background(), "FoodSafetyKorea", contract, func([]byte) (map[string]Param, error) {
+			return map[string]Param{"dataType": {Name: "dataType"}}, nil
+		})
+		return err
+	}
 	contract := &ExternalContract{
 		AdapterRevision: 2, ProviderServiceID: "I-0040",
 		DocumentationURL: "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?svc_no=I-0040",
 	}
 
-	if _, err := caller.foodSafetySchema(context.Background(), contract); err != nil {
+	if err := inspect(contract); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := caller.foodSafetySchema(context.Background(), contract); err != nil {
+	if err := inspect(contract); err != nil {
 		t.Fatal(err)
 	}
 	revised := *contract
 	revised.AdapterRevision++
-	if _, err := caller.foodSafetySchema(context.Background(), &revised); err != nil {
+	if err := inspect(&revised); err != nil {
 		t.Fatal(err)
 	}
-	now = now.Add(foodSchemaCacheTTL)
-	if _, err := caller.foodSafetySchema(context.Background(), contract); err != nil {
+	now = now.Add(schemaCacheTTL)
+	if err := inspect(contract); err != nil {
 		t.Fatal(err)
 	}
 	if inspections != 3 {
@@ -309,7 +324,7 @@ func TestExternalCallerParsesFoodSafetyKoreaOfficialParameterTable(t *testing.T)
 			return nil, nil
 		}
 	})
-	caller := newExternalCaller(&http.Client{Transport: transport}, nil)
+	caller := newExternalCaller(&http.Client{Transport: transport})
 	if _, err := caller.Call(context.Background(), contract, "list", map[string]string{
 		"dataType": "json", "startIdx": "1", "endIdx": "10", "PRMS_DT": "20260101",
 	}, ExternalCredential{Key: "FOOD-SECRET-123"}); err != nil {
@@ -359,7 +374,7 @@ func TestExternalCallerInvokesTypedVWorldFamilies(t *testing.T) {
 				}
 				return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": []string{contentType}}, Body: io.NopCloser(strings.NewReader(body)), Request: req}, nil
 			})
-			result, err := newExternalCaller(&http.Client{Transport: transport}, nil).Call(context.Background(), &contract, tt.operation, tt.params,
+			result, err := newExternalCaller(&http.Client{Transport: transport}).Call(context.Background(), &contract, tt.operation, tt.params,
 				ExternalCredential{Key: "VWORLD-SECRET-123", Domain: "https://example.com/map"})
 			if err != nil {
 				t.Fatalf("Call: %v", err)
@@ -375,7 +390,7 @@ func TestExternalCallerInvokesTypedVWorldFamilies(t *testing.T) {
 	caller := newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(*http.Request) (*http.Response, error) {
 		t.Fatal("invalid params reached transport")
 		return nil, nil
-	})}, nil)
+	})})
 	for _, params := range []map[string]string{
 		{"type": "district", "query": "삼평동"},
 		{"type": "place", "query": "카페", "key": "attacker"},
@@ -422,7 +437,7 @@ func TestVWorldNumericBoundaries(t *testing.T) {
 				params[name] = value
 			}
 			params[tt.param] = tt.value
-			_, err := buildVWorldRequest(context.Background(), contract, tt.operation, params, ExternalCredential{Key: "VWORLD-SECRET-123"})
+			_, err := vWorldRequest(externalCall{contract: contract, operation: tt.operation, params: params})
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("error = %v, wantErr=%v", err, tt.wantErr)
 			}
@@ -431,21 +446,17 @@ func TestVWorldNumericBoundaries(t *testing.T) {
 }
 
 func TestExternalCallerFailsClosedBeforeTransportOnUntrustedContractsAndParams(t *testing.T) {
-	never := newExternalCaller(&http.Client{Transport: externalRoundTripFunc(func(*http.Request) (*http.Response, error) {
+	never := newExternalCaller(&http.Client{Transport: withFoodDocument(func(*http.Request) (*http.Response, error) {
 		t.Fatal("invalid contract or params reached provider transport")
 		return nil, nil
-	})}, func(context.Context, *ExternalContract) (map[string]Param, error) {
-		return map[string]Param{
-			"dataType": {Name: "dataType"}, "startIdx": {Name: "startIdx"}, "endIdx": {Name: "endIdx"},
-		}, nil
-	})
+	})})
 	safety := &ExternalContract{AdapterID: "safetykorea", Auth: &ExternalAuthContract{
 		Placement: "header", Name: "AuthKey", CredentialScope: "https://www.safetykorea.kr/openapi/api/",
 	}}
 	vworld := &ExternalContract{AdapterID: "vworld", ProviderFamily: "data", ProviderServiceID: "adsigg", Auth: &ExternalAuthContract{
 		Placement: "query", Name: "key", CredentialScope: "https://api.vworld.kr/req/",
 	}}
-	food := &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", Auth: &ExternalAuthContract{
+	food := &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", DocumentationURL: foodDocumentURL, Auth: &ExternalAuthContract{
 		Placement: "path", Name: "keyId", CredentialScope: "https://openapi.foodsafetykorea.go.kr/api/",
 	}}
 	tests := []struct {
@@ -479,11 +490,6 @@ func TestExternalCallerFailsClosedBeforeTransportOnUntrustedContractsAndParams(t
 }
 
 func TestExternalCallerSurfacesEachProviderErrorContractAndHTTPFailure(t *testing.T) {
-	foodSchema := func(context.Context, *ExternalContract) (map[string]Param, error) {
-		return map[string]Param{
-			"dataType": {Name: "dataType"}, "startIdx": {Name: "startIdx"}, "endIdx": {Name: "endIdx"},
-		}, nil
-	}
 	tests := []struct {
 		name        string
 		contract    *ExternalContract
@@ -494,25 +500,24 @@ func TestExternalCallerSurfacesEachProviderErrorContractAndHTTPFailure(t *testin
 		body        string
 		contentType string
 		want        error
-		inspector   foodSafetyInspector
 	}{
 		{
 			name: "FoodSafetyKorea result code",
-			contract: &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", Auth: &ExternalAuthContract{
+			contract: &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", DocumentationURL: foodDocumentURL, Auth: &ExternalAuthContract{
 				Placement: "path", Name: "keyId", CredentialScope: "https://openapi.foodsafetykorea.go.kr/api/",
 			}},
 			operation: "list", params: map[string]string{"dataType": "json", "startIdx": "1", "endIdx": "10"},
 			credential: ExternalCredential{Key: "FOOD-SECRET-123"}, status: 200,
-			body: `{"I-0040":{"RESULT":{"CODE":"ERROR-503","MSG":"서비스 점검"}}}`, want: ErrExternalProvider, inspector: foodSchema,
+			body: `{"I-0040":{"RESULT":{"CODE":"ERROR-503","MSG":"서비스 점검"}}}`, want: ErrExternalProvider,
 		},
 		{
 			name: "FoodSafetyKorea XML result code",
-			contract: &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", Auth: &ExternalAuthContract{
+			contract: &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", DocumentationURL: foodDocumentURL, Auth: &ExternalAuthContract{
 				Placement: "path", Name: "keyId", CredentialScope: "https://openapi.foodsafetykorea.go.kr/api/",
 			}},
 			operation: "list", params: map[string]string{"dataType": "xml", "startIdx": "1", "endIdx": "10"},
 			credential: ExternalCredential{Key: "FOOD-SECRET-123"}, status: 200, contentType: "application/xml",
-			body: `<I-0040><RESULT><CODE>ERROR-503</CODE><MSG>서비스 점검</MSG></RESULT></I-0040>`, want: ErrExternalProvider, inspector: foodSchema,
+			body: `<I-0040><RESULT><CODE>ERROR-503</CODE><MSG>서비스 점검</MSG></RESULT></I-0040>`, want: ErrExternalProvider,
 		},
 		{
 			name: "VWorld response status",
@@ -552,12 +557,12 @@ func TestExternalCallerSurfacesEachProviderErrorContractAndHTTPFailure(t *testin
 		},
 		{
 			name: "FoodSafetyKorea unrecognized success envelope",
-			contract: &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", Auth: &ExternalAuthContract{
+			contract: &ExternalContract{AdapterID: "foodsafetykorea", ProviderServiceID: "I-0040", DocumentationURL: foodDocumentURL, Auth: &ExternalAuthContract{
 				Placement: "path", Name: "keyId", CredentialScope: "https://openapi.foodsafetykorea.go.kr/api/",
 			}},
 			operation: "list", params: map[string]string{"dataType": "json", "startIdx": "1", "endIdx": "10"},
 			credential: ExternalCredential{Key: "FOOD-SECRET-123"}, status: 200,
-			body: `{"unexpected":{}}`, want: ErrExternalProvider, inspector: foodSchema,
+			body: `{"unexpected":{}}`, want: ErrExternalProvider,
 		},
 		{
 			name: "VWorld unrecognized success envelope",
@@ -580,14 +585,14 @@ func TestExternalCallerSurfacesEachProviderErrorContractAndHTTPFailure(t *testin
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			transport := externalRoundTripFunc(func(req *http.Request) (*http.Response, error) {
+			transport := withFoodDocument(func(req *http.Request) (*http.Response, error) {
 				contentType := tt.contentType
 				if contentType == "" {
 					contentType = "application/json"
 				}
 				return &http.Response{StatusCode: tt.status, Header: http.Header{"Content-Type": []string{contentType}}, Body: io.NopCloser(strings.NewReader(tt.body)), Request: req}, nil
 			})
-			result, err := newExternalCaller(&http.Client{Transport: transport}, tt.inspector).Call(
+			result, err := newExternalCaller(&http.Client{Transport: transport}).Call(
 				context.Background(), tt.contract, tt.operation, tt.params, tt.credential)
 			if !errors.Is(err, tt.want) || result == nil || result.Status != tt.status {
 				t.Fatalf("result=%#v error=%v, want %v", result, err, tt.want)
@@ -622,7 +627,7 @@ func TestFoodSafetyKoreaInspectorDetectsDocumentationDrift(t *testing.T) {
 				requests++
 				return &http.Response{StatusCode: tt.status, Header: http.Header{"Content-Type": []string{"text/html"}}, Body: io.NopCloser(strings.NewReader(tt.body)), Request: req}, nil
 			})
-			_, err := newExternalCaller(&http.Client{Transport: transport}, nil).Call(context.Background(), &contract, "list",
+			_, err := newExternalCaller(&http.Client{Transport: transport}).Call(context.Background(), &contract, "list",
 				map[string]string{"dataType": "json", "startIdx": "1", "endIdx": "10"}, ExternalCredential{Key: "FOOD-SECRET-123"})
 			if err == nil {
 				t.Fatal("documentation drift was accepted")
@@ -657,7 +662,7 @@ func TestExternalCallerSupportsDocumentedVWorldOGCOperations(t *testing.T) {
 				}
 				return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": []string{"application/xml"}}, Body: io.NopCloser(strings.NewReader("<" + tt.responseRoot + "/>")), Request: req}, nil
 			})
-			if _, err := newExternalCaller(&http.Client{Transport: transport}, nil).Call(context.Background(), contract, tt.operation, tt.params, ExternalCredential{Key: "VWORLD-SECRET-123"}); err != nil {
+			if _, err := newExternalCaller(&http.Client{Transport: transport}).Call(context.Background(), contract, tt.operation, tt.params, ExternalCredential{Key: "VWORLD-SECRET-123"}); err != nil {
 				t.Fatalf("Call: %v", err)
 			}
 		})

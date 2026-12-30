@@ -63,6 +63,15 @@ func callRESTDataset(ctx context.Context, f *fetch.Client, endpoint string, para
 }
 
 func (c *DatasetCaller) Call(ctx context.Context, request DatasetCallRequest) (*CallResult, error) {
+	result, err := c.call(ctx, request)
+	if result != nil {
+		result.SourceURL = c.baseURL + "/data/" + request.PK + "/openapi.do"
+		result.RetrievedAt = time.Now().UTC().Format(time.RFC3339)
+	}
+	return result, maskKeyError(err, "")
+}
+
+func (c *DatasetCaller) call(ctx context.Context, request DatasetCallRequest) (*CallResult, error) {
 	if c == nil || c.fetch == nil || c.credentials == nil || c.rest == nil {
 		return nil, fmt.Errorf("dataset caller가 초기화되지 않았습니다")
 	}
@@ -154,7 +163,7 @@ func (c *DatasetCaller) callExternal(ctx context.Context, spec *APISpec, request
 	}
 	operation, err := resolveExternalOperation(contract, request.Operation)
 	if err != nil {
-		return nil, err
+		return nil, maskKeyError(err, "", contract.AdapterID)
 	}
 	if contract.Auth == nil {
 		return nil, fmt.Errorf("%s credential contract가 없습니다", contract.Provider)

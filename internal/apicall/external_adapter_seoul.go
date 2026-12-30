@@ -5,10 +5,24 @@ import (
 	"regexp"
 )
 
-// seoulOpenDataAdapter demonstrates one provider with legacy query-based and
+// seoulOpenData demonstrates one provider with legacy query-based and
 // current path-based dataset detail URLs. Both shapes resolve to the same
-// provider-wide key contract.
-type seoulOpenDataAdapter struct{}
+// provider-wide key contract. It has no request: the official endpoints that take
+// the key are HTTP, so calls stay blocked.
+var seoulOpenData = externalProvider{
+	ExternalProviderAdapterInfo: ExternalProviderAdapterInfo{
+		ID: "seoul-open-data", Revision: 2, Provider: "Seoul Open Data Plaza",
+		Canaries: []ExternalProviderAdapterCanary{
+			{Variant: "metro-legacy", PK: "15058052", URL: "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12764&srvType=A&serviceKind=1&currentPageNo=1"},
+			{Variant: "metro-current", PK: "15125683", URL: "https://data.seoul.go.kr/dataList/OA-15799/A/1/datasetView.do"},
+			{Variant: "general-legacy", PK: "15044244", URL: "http://data.seoul.go.kr/dataList/datasetView.do?infId=OA-12033&srvType=S&serviceKind=1&currentPageNo=1"},
+			{Variant: "general-current", PK: "15058404", URL: "http://data.seoul.go.kr/dataList/OA-15442/S/1/datasetView.do"},
+		},
+	},
+	// The scope differs by service, so the contract supplies the complete auth.
+	auth:        ExternalAuthContract{Type: "api_key", Placement: "path", Name: "KEY"},
+	contractFor: seoulOpenDataContract,
+}
 
 var seoulDatasetPath = regexp.MustCompile(`^/dataList/(OA-[0-9]+)/(A|S)/1/datasetView\.do$`)
 var seoulDatasetID = regexp.MustCompile(`^OA-[0-9]+$`)
@@ -33,7 +47,7 @@ var seoulServiceCredentialScope = map[string]string{
 	"OA-12034": "http://openapi.seoul.go.kr:8088/",
 }
 
-func (seoulOpenDataAdapter) ContractFor(target *url.URL) (*ExternalContract, bool) {
+func seoulOpenDataContract(target *url.URL) (*ExternalContract, bool) {
 	host, path, ok := providerURLShape(target)
 	if !ok || host != "data.seoul.go.kr" {
 		return nil, false
@@ -68,7 +82,6 @@ func (seoulOpenDataAdapter) ContractFor(target *url.URL) (*ExternalContract, boo
 	}
 
 	return &ExternalContract{
-		Provider:          "Seoul Open Data Plaza",
 		ProviderFamily:    family,
 		ProviderServiceID: serviceID,
 		DocumentationURL:  "https://data.seoul.go.kr/together/guide/useGuide.do",

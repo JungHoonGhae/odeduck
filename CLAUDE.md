@@ -82,9 +82,9 @@ Go CLI + MCP. 사람은 정부 SSO 로그인 한 번만 하고 이후 포털 작
 ## 신규로 구현한 것 (스펙 §4)
 
 - `internal/apicall/describe.go` — OpenAPI 상세페이지 → REST 명세 또는 LINK 외부 제공기관 handoff surface.
-- `internal/apicall/external_adapter*.go` — exact URL matcher, revision, canary와 공식 문서로 검증한 LINK 신청·인증 계약 registry.
+- `internal/apicall/external_adapter_<기관>.go` — 바깥 기관 하나의 주소 확인·요청·답 풀이·인증키 범위·점검 주소. 등록은 `external_adapter.go`의 `externalProviders` 한 곳.
 - `internal/apicall/dataset_caller.go` — CLI/MCP 공통 REST/LINK dispatch와 typed operation gate.
-- `internal/apicall/external_call.go`, `internal/providerauth/` — provider별 exact HTTPS caller와 scope 제한 key lifecycle.
+- `internal/apicall/external_call.go`, `internal/providerauth/` — 모든 기관에 공통인 HTTPS·scope·크기·인증키 보호 규칙과 scope 제한 key lifecycle.
 - `internal/apicall/call.go` — data.go.kr 계정 인증키 주입 + HTTP GET + XML→JSON + 에러코드 surface.
 - `internal/agentplan/` — provider별 계획 생성과 검색 결과 기반 확장·조합, 안전한 abstention.
 - `internal/discovery/` — 독립 CLI의 다단계 계획·검색·후보 선택 순서를 공통 검색 정책에 연결한다.

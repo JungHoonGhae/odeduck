@@ -53,7 +53,7 @@ func TestGoalContextSurvivesPlanningAndIndependentReviewWithoutApprovingIt(t *te
 }
 
 func TestGoalContextRejectsOversizedCredentialsAndInvalidText(t *testing.T) {
-	for _, text := range []string{strings.Repeat("a", 8001), "serviceKey=fixture-secret-never-return", string([]byte{0xff})} {
+	for _, text := range []string{strings.Repeat("a", 8001), "serviceKey=fixture-secret-never-return", "AuthKey=FAKE1234-TYPED-KEY", "keyId: FAKE1234-TYPED-KEY", string([]byte{0xff})} {
 		if _, err := goalwork.StartRequest(goalwork.Request{Goal: "original goal", Context: text}, goalwork.Policy{}, goalwork.Dependencies{}); err == nil {
 			t.Fatal("invalid context accepted")
 		}
